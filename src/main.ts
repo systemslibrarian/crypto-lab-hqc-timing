@@ -1,16 +1,6 @@
 import './style.css';
 import './extra.css';
-import { makeSecret, timingAttack } from './engine.ts';
 import { mountApp } from './ui.ts';
-
-console.group('crypto-lab-hqc-timing: side-channel self-test');
-const secret = makeSecret(32, 5);
-const vuln = timingAttack(secret, { n: 32, noise: 2, constantTime: false }, 100);
-const safe = timingAttack(secret, { n: 32, noise: 2, constantTime: true }, 100);
-console.log('Vulnerable decoder    -> recovery accuracy:', (vuln.accuracy * 100).toFixed(0) + '%', '(' + vuln.bitsCorrect + '/32 bits)');
-console.log('Constant-time decoder -> recovery accuracy:', (safe.accuracy * 100).toFixed(0) + '%', '(constant-time model; observed scores vary)');
-console.log('Queries used per attack:', vuln.totalQueries.toLocaleString());
-console.groupEnd();
 
 mountApp(document.querySelector<HTMLDivElement>('#app')!);
 

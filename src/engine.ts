@@ -1,17 +1,10 @@
 // engine.ts — a simulation of the HQC code-based timing side-channel.
 //
-// FAITHFUL MODEL (not a full HQC implementation): the documented attack
-// (Wafo-Tapa et al. 2020) exploits that a non-constant-time BCH decoder's
-// running time correlates with the WEIGHT of the error it must correct. By
-// submitting chosen ciphertexts that inject a known extra error in one
-// position, the attacker learns — from timing alone — whether that position
-// was already in error, which leaks the secret support. We model:
-//   * a secret error-support vector (the thing to recover)
-//   * a decoder whose time ~ f(error weight) + measurement noise
-//   * a constant-time mode that removes the weight dependence
-//   * a timing-oracle attack that recovers the secret from many timed queries.
+// Conceptual teaching model inspired by published weight-dependent decoder
+// timing. The simulator uses abstract error patterns and synthetic timing noise.
+// It omits the historical HQC ciphertext construction and blockwise recovery.
 //
-// All randomness flows through an injectable RNG so a given seed reproduces
+//// All randomness flows through an injectable RNG so a given seed reproduces
 // the same secret + the same noise sequence — required for the side-by-side
 // vulnerable-vs-defended comparison to be a fair test of the defense.
 

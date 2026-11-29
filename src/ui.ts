@@ -53,7 +53,7 @@ function renderHero(): HTMLElement {
       <div class="cl-hero-main">
         <h1 class="cl-hero-title">HQC Timing Leak</h1>
         <p class="cl-hero-sub">Code-based KEM · Timing side-channel</p>
-        <p class="cl-hero-desc">Fire a chosen-ciphertext timing oracle at a non-constant-time HQC decoder, average N queries to pull the weight signal out of noise, then flip on constant-time decoding and watch key recovery collapse.</p>
+        <p class="cl-hero-desc">Explore how averaging can reveal a weight-dependent signal in synthetic decoder timings. Compare the model with the weight-dependent timing term removed.</p>
       </div>
       <aside class="cl-hero-why" aria-label="Why it matters">
         <span class="cl-hero-why-label">WHY IT MATTERS</span>
@@ -61,7 +61,7 @@ function renderHero(): HTMLElement {
       </aside>
     </header>
     <details class="why-details">
-      <summary><span class="why-summary-text">Is this a real attack? Is this real HQC?</span></summary>
+      <summary><span class="why-summary-text">Which parts come from real HQC research?</span></summary>
       <p>
         The <em>attack</em> is real: Wafo-Tapa et al. (2020) recovered the HQC secret key in
         under a minute using 5,441 timed decoding requests, exploiting a correlation between
@@ -73,9 +73,8 @@ function renderHero(): HTMLElement {
         The <em>decoder here is not</em>. To make the side-channel visible without shipping a
         full HQC implementation, this lab models decode time as
         <code>BASE + weight · TIME_PER_ERROR + Gaussian noise</code> — an abstraction, not a
-        BCH decoder. It faithfully reproduces the weight-timing leak the 2020 attack exploited
-        and the oracle that recovers the secret from it, but the numbers are illustrative, not
-        measured, and the parameters are tiny for teaching.
+        BCH decoder. The model illustrates the weight–timing relationship that inspired the exercise.
+        It omits the published attack’s HQC ciphertext construction and blockwise recovery. The times are synthetic.
       </p>
     </details>
     <aside class="hero-metric-card" aria-label="HQC at a glance">
@@ -253,13 +252,12 @@ function distinguisherMarkup(d: Distinguisher): string {
         requires <em>four times</em> the queries to preserve the same z; halving the noise requires
         one-quarter as many. Constant-time
         decoding sets <span class="mono-inline">gap = 0</span>, so <span class="mono-inline">z = 0</span>
-        and <span class="mono-inline">Φ(0) = ½</span>: pure chance, at any query count.
+        and <span class="mono-inline">Φ(0) = ½</span> in this ideal model. Averaging gives no weight information when both time distributions are identical.
       </p>
       <p>
-        This is the ideal-threshold floor. The lab's attack uses a simpler unsupervised threshold and
-        no prior knowledge of the secret weight, so near the overlap it may miss a few extra bits —
-        run the attack and compare. Once <span class="mono-inline">z ≳ 3</span> the two agree and
-        recovery is total.
+        The formula assumes an ideal midpoint threshold. The simulator estimates its threshold from the
+        observed minimum and maximum means. At <span class="mono-inline">z = 3</span>, the ideal model
+        still predicts about 0.135% error per bit. Individual runs can still miss bits.
       </p>
     </details>
     <p class="sr-only">${

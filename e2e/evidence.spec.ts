@@ -16,11 +16,18 @@ test('query-scaling explanation follows z = t·√N/σ', async ({ page }) => {
 	await expect(math).toContainText('doubling the noise requires four times the queries');
 	await expect(math).toContainText('halving the noise requires one-quarter as many');
 	await expect(math).not.toContainText('halving the noise floor costs four times');
+	await expect(math).toContainText('ideal midpoint threshold');
+	await expect(math).toContainText('about 0.135% error per bit');
+	await expect(math).toContainText('Individual runs can still miss bits.');
+	await page.getByText('Which parts come from real HQC research?', { exact: true }).click();
+	await expect(page.locator('.why-details')).toContainText('The times are synthetic.');
+	await expect(page.getByRole('link', { name: /Divide and Surrender/ })).toHaveAttribute(
+		'href', 'https://www.usenix.org/conference/usenixsecurity24/presentation/schroder',
+	);
 });
 
 test('a real null alarm stays a qualified alarm in prose, chip and announcement', async ({ page }) => {
 	await page.goto('.');
-	// Override only after startup's unseeded self-test; the attack then uses its own RNGs.
 	await page.evaluate(() => { Math.random = () => 174 / 0xffffffff; });
 	await slider(page, 'weight', 5);
 	await slider(page, 'noise', 3);

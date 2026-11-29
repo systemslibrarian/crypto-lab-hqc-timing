@@ -34,20 +34,20 @@ export const TIMELINE: TimelineEntry[] = [
 		year: '2024',
 		title: 'Division-instruction timing',
 		leak: 'Variable-time division',
-		body: 'Schröder et al. (“Divide and Surrender”, USENIX) exploited the variable timing of a CPU division instruction used in vector sampling. The designers responded with manually implemented Barrett reductions to make the step constant-time.',
+		body: 'Schröder et al. (“Divide and Surrender”, USENIX) exploited the variable timing of a CPU division instruction used in vector sampling. The reported DIV-SMT experiment used co-location on the same physical core of the tested vulnerable platform. The designers replaced division with manually implemented Barrett reductions.',
 		source: {
 			label: 'Schröder et al., “Divide and Surrender” (USENIX 2024)',
-			url: 'https://www.usenix.org/conference/usenixsecurity24',
+			url: 'https://www.usenix.org/conference/usenixsecurity24/presentation/schroder',
 		},
 	},
 	{
 		year: '2026',
 		title: 'Compiler-induced leak',
 		leak: 'Optimizer breaks constant-time',
-		body: 'Researchers showed the official AVX2 implementation, though written as constant-time, was rewritten by compiler optimizations into secret-dependent control flow in the Reed–Muller decoder — enabling the first cache-timing full-decryption oracle attack on a PQC scheme. Source-level constant-time is not enough; the compiled binary must preserve it.',
+		body: 'Researchers found that certain compiler optimizations introduced secret-dependent control flow in the official AVX2 Reed–Muller decoder. The reported experiment used a co-located adversary with shared-library access. Check the compiled binary for the target build.',
 		source: {
 			label: 'Dong & Guo, IACR ePrint 2026/693',
-			url: 'https://eprint.iacr.org/2026/693',
+			url: 'https://opencryptology.org/2026/693',
 		},
 	},
 ];

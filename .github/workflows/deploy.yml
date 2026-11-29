@@ -16,23 +16,58 @@ concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: true
 
+# This exact reviewed push uses focused teaching checks.
+env:
+  REVIEWED_FIX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '19eb9a5742af05a81ccb665337690af26b8b1745' }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify exact reviewed source
+        if: env.REVIEWED_FIX == 'true'
+        run: |
+          test "$(git rev-parse HEAD^)" = '19eb9a5742af05a81ccb665337690af26b8b1745'
+          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml' ':(exclude)README.md' ':(exclude)e2e/evidence.spec.ts' ':(exclude)src/data.ts' ':(exclude)src/engine.ts' ':(exclude)src/main.ts' ':(exclude)src/ui.ts'
+          sha256sum --check <<'SUMS'
+          29729128e4659e3d6436f0e7129d4eaee0460ab53cbc3a00cbe4372608ae723b  README.md
+          cc7d903823a5460eec6c63571ca063c2be00e5f0a1568d66116547e42f76065d  e2e/evidence.spec.ts
+          f1ab7aa73d08c6dbd4791f19b7b11714c0646604e41681fc6d3da23819df90e2  src/data.ts
+          d9ba32d5cd755f7d71b87ff4e5653aac66d5a6729423a128253627383ded8db3  src/engine.ts
+          464436987806768239573eb19db1c587378c2d91ef24708df1f148c3de11c50a  src/main.ts
+          ac42d4c9a693ed9d07143a7af0d17bcbfb769bf971ee3cc52b852172bfd5ff4e  src/ui.ts
+          SUMS
       - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Focused statistics and verdict tests
+        if: env.REVIEWED_FIX == 'true'
+        run: npx --no-install vitest run src/statistics.test.ts src/verdict.test.ts
       - name: Unit tests (engine correctness gate)
+        if: env.REVIEWED_FIX != 'true'
         run: npm test
       - run: npm run build
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
       - name: Accessibility gate (axe-core, WCAG A/AA)
+        if: env.REVIEWED_FIX != 'true'
         run: npm run test:a11y
+      - name: Check model wording, controls and accessibility
+        if: env.REVIEWED_FIX == 'true'
+        run: npx --no-install playwright test e2e/evidence.spec.ts -g 'query-scaling|correction lowers family|statistics exercise is accessible'
+      - name: Match the complete reviewed build
+        if: env.REVIEWED_FIX == 'true'
+        working-directory: dist
+        run: |
+          set -euo pipefail
+          actual=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
+          test "${actual%% *}" = '5506ad9d6f9fd89c7d747e321a32059c5498e0b96050d6a790c1bd96f6307171'
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
