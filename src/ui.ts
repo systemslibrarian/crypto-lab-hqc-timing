@@ -306,7 +306,7 @@ function renderLab(): HTMLElement {
         <span class="how-step-num" aria-hidden="true">2</span>
         <div>
           <h3>Measure</h3>
-          <p>Time the decode. Run it many times; the mean cancels noise.</p>
+          <p>Compare mean decode times. Averaging reduces the typical effect of independent noise.</p>
         </div>
       </li>
       <li class="how-step">
@@ -429,13 +429,43 @@ function renderLab(): HTMLElement {
 		distinguisherEl.innerHTML = distinguisherMarkup(d, currentWeight, N);
 	}
 
+	let runTimer: number | undefined;
+
+	function setRunning(running: boolean): void {
+		runBtn.disabled = running;
+		runBtn.classList.toggle('is-running', running);
+		if (running) runBtn.setAttribute('aria-busy', 'true');
+		else runBtn.removeAttribute('aria-busy');
+	}
+
+	function retireResult(message: string): void {
+		window.clearTimeout(runTimer);
+		runTimer = undefined;
+		setRunning(false);
+		const note = el('p', 'section-footnote');
+		note.textContent = message;
+		labResults.replaceChildren(note);
+		announce(message);
+	}
+
+	function settingsChanged(): void {
+		for (const preset of section.querySelectorAll('.preset-chip[aria-pressed="true"]')) {
+			preset.classList.remove('is-active');
+			preset.setAttribute('aria-pressed', 'false');
+		}
+		retireResult('Settings changed. Run the timing model for these settings.');
+	}
+
 	const sync = () => {
 		$('weight-val').textContent = weight.value;
 		$('noise-val').textContent = noise.value;
 		$('trials-val').textContent = trials.value;
 		refreshDistinguisher();
 	};
-	[weight, noise, trials].forEach((i) => i.addEventListener('input', sync));
+	[weight, noise, trials].forEach((input) => input.addEventListener('input', () => {
+		sync();
+		settingsChanged();
+	}));
 
 	let currentSeed = randomSeed();
 	let seedLocked = false;
@@ -642,28 +672,27 @@ function renderLab(): HTMLElement {
 		);
 	}
 
-	function run(): void {
-		if (!seedLocked) currentSeed = randomSeed();
+	function run(forceNewSeed = false): void {
+		retireResult('Running the timing model for these settings…');
+		if (forceNewSeed || !seedLocked) currentSeed = randomSeed();
 		refreshSeedChip();
 		refreshDistinguisher();
 
-		runBtn.disabled = true;
-		runBtn.classList.add('is-running');
-		runBtn.setAttribute('aria-busy', 'true');
-		announce('Running timing attack…');
+		const seed = currentSeed;
+		const w = Number(weight.value);
+		const noiseVal = Number(noise.value);
+		const trialsVal = Number(trials.value);
+		const sideBySide = compare.checked;
+		const constantTime = ct.checked;
 
-		window.setTimeout(() => {
+		setRunning(true);
+		runTimer = window.setTimeout(() => {
+			runTimer = undefined;
 			try {
-				const w = parseInt(weight.value, 10);
-				const noiseVal = parseFloat(noise.value);
-				const trialsVal = parseInt(trials.value, 10);
+				const secret = makeSecret(N, w, createRng(seed));
+				const noiseSeed = (seed ^ 0xa5a5a5a5) >>> 0;
 
-				// Secret + noise streams derived deterministically from currentSeed.
-				const secretRng = createRng(currentSeed);
-				const secret = makeSecret(N, w, secretRng);
-				const noiseSeed = (currentSeed ^ 0xa5a5a5a5) >>> 0;
-
-				if (compare.checked) {
+				if (sideBySide) {
 					// Use a fresh RNG per side, both seeded identically -> identical noise sequence.
 					const vulnParams: SimParams = {
 						n: N,
@@ -684,16 +713,14 @@ function renderLab(): HTMLElement {
 					const params: SimParams = {
 						n: N,
 						noise: noiseVal,
-						constantTime: ct.checked,
+						constantTime,
 						rng: createRng(noiseSeed),
 					};
 					const res = timingAttack(secret, params, trialsVal);
 					renderSingleResult(secret, res, params);
 				}
 			} finally {
-				runBtn.disabled = false;
-				runBtn.classList.remove('is-running');
-				runBtn.removeAttribute('aria-busy');
+				setRunning(false);
 			}
 		}, 0);
 	}
@@ -702,21 +729,11 @@ function renderLab(): HTMLElement {
 		e.preventDefault();
 		run();
 	});
-	runBtn.addEventListener('click', (e) => {
-		e.preventDefault();
-		run();
+	rerollBtn.addEventListener('click', () => run(true));
+	ct.addEventListener('change', () => {
+		refreshDistinguisher();
+		settingsChanged();
 	});
-	rerollBtn.addEventListener('click', (e) => {
-		e.preventDefault();
-		// Force a new seed regardless of lock state.
-		currentSeed = randomSeed();
-		const wasLocked = seedLocked;
-		seedLocked = false;
-		run();
-		seedLocked = wasLocked;
-		refreshSeedChip();
-	});
-	ct.addEventListener('change', refreshDistinguisher);
 	compare.addEventListener('change', () => {
 		reflectCompareMode();
 		run();
