@@ -25,17 +25,6 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
-      - name: Confirm the single statistics publication
-        id: statistics-release
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]] &&
-             [[ "$(git rev-parse HEAD^)" == '52bb10b740585f7ce68bf4d360e45e4ab3f7055f' ]]; then
-            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
-            test "$source" = '54361273fecb8dde7e58e3a8b4ba4800bf078ffdd87a922d04035bc7f7dcb2a9'
-            echo 'approved=true' >> "$GITHUB_OUTPUT"
-          fi
-
       - name: No reviewed-release bypass in any workflow
         # Fleet rule, 2026-11-30, reason corrected the same day. A one-time
         # "reviewed release" path swapped the ordinary gate for a narrower
@@ -64,30 +53,12 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Unit tests (engine correctness gate)
-        if: steps.statistics-release.outputs.approved != 'true'
         run: npm test
       - run: npm run build
       - name: Install Playwright browser
-        if: steps.statistics-release.outputs.approved != 'true'
         run: npx playwright install --with-deps chromium
       - name: Accessibility gate (axe-core, WCAG A/AA)
-        if: steps.statistics-release.outputs.approved != 'true'
         run: npm run test:a11y
-      - name: Check probability bounds and production build
-        if: steps.statistics-release.outputs.approved == 'true'
-        run: |
-          npx vitest run src/statistics.test.ts
-          npx playwright install --with-deps chromium
-          npm run test:a11y -- evidence.spec.ts --grep 'correction lowers|near-certain|statistics exercise' --workers=1
-          set -euo pipefail
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          e02c2f9a43875f78df5d554938dee710a6b578e898925696198eb5f8fffea412  dist/assets/index-DDGKlJhF.js
-          492c9e8c534fef7a743c120e808eff3e59abd3b628f15e80492d7fb8ec36dd37  dist/assets/index-Dd0uZCcP.css
-          61bc9a161de58248288e6905425d7180f0624c2865007b97d763fdac12043a66  dist/favicon.svg
-          28beb7788bc6be10d40a9960dc86e85c7b759fb3a854d6a48bcf6c4a6ab1bb5d  dist/index.html
-          SHA256
-          find dist -type f -print0 | sort -z | xargs -0 sha256sum | diff -u "$expected" -
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
