@@ -29,7 +29,9 @@ export function renderStatistics(): HTMLElement {
 		<details><summary>State the limit: what this experiment establishes</summary>
 			<p>Each run samples 2,000 independent families with all tests truly null, plus 2,000 separate
 			comparisons with the selected effect. It samples standardized Gaussian test statistics, not device traces.
-			The power shown is for one comparison, not the probability of finding every leaking point.</p>
+			The power shown is for one comparison, not the probability of finding every leaking point.
+			Very small or very large predictions are shown as bounds. Observing 0 or 2,000 outcomes in a run
+			does not make that outcome impossible or certain in the model.</p>
 			<p>The family false-alarm prediction <code>1 − (1 − a)ᵐ</code> uses independent comparisons,
 			where a denotes the per-test significance level shown above. Real trace points may be dependent.
 			Bonferroni uses α/m per test and bounds the familywise false-alarm probability by α even under
@@ -52,10 +54,17 @@ export function renderStatistics(): HTMLElement {
 	const observed = section.querySelector<HTMLElement>('.stats-observed')!;
 	const read = (): TestPlan => ({ effect: Number(effect.value), samples: Number(samples.value), alpha: Number(alpha.value), tests: Number(tests.value), bonferroni: correction.checked });
 	const percent = (n: number) => `${(100 * n).toFixed(n > 0 && n < 0.0001 ? 4 : 2)}%`;
+	// Every predicted event here has a nonzero chance in this finite Gaussian model.
+	// Keep rounded tails distinct from exact settings and empirical counts.
+	const forecast = (n: number) => {
+		if (n < 0.0001) return '&lt;0.01%';
+		if (n > 0.9999) return '&gt;99.99%';
+		return percent(n);
+	};
 	function paint() {
 		for (const input of [effect, samples, tests]) section.querySelector(`output[for="${input.id}"]`)!.textContent = input.value;
 		const p = read(), a = analyzeTestPlan(p);
-		const metric = (label: string, value: number, key: string) => `<div class="stats-metric"><strong>${label}</strong><span data-stat="${key}">${percent(value)}</span><div class="stats-track" aria-hidden="true"><div style="width:${value * 100}%"></div></div></div>`;
+		const metric = (label: string, value: number, key: string) => `<div class="stats-metric"><strong>${label}</strong><span data-stat="${key}">${forecast(value)}</span><div class="stats-track" aria-hidden="true"><div style="width:${value * 100}%"></div></div></div>`;
 		predictions.innerHTML = `<p>Prediction: per-test α = <strong data-stat="alpha">${percent(a.perTestAlpha)}</strong>;
 		alarm when |Z| ≥ <strong>${a.criticalZ.toFixed(3)}</strong>.</p><div class="stats-metrics">
 		${metric('At least one false alarm across all-null tests', a.familyFalseAlarm, 'family')}

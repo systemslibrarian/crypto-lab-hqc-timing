@@ -10,6 +10,12 @@ describe('known-variance, two-sided testing exercise', () => {
 		expect(a.criticalZ).toBeCloseTo(1.9599639845400536, 5);
 		expect(a.power).toBeCloseTo(0.8074304194325572, 5);
 	});
+	it('retains a meaningful miss probability when power rounds to 100 percent', () => {
+		const a = analyzeTestPlan({ ...plan, effect: 1, samples: 100 });
+		// Independent Gaussian probability for the interval [-criticalZ, criticalZ].
+		expect(a.missed).toBeGreaterThan(1.55e-7);
+		expect(a.missed).toBeLessThan(1.65e-7);
+	});
 	it('zero effect rejects at alpha, not at 50% or zero', () => {
 		for (const alpha of [0.05, 0.01, 0.001]) {
 			for (const bonferroni of [false, true]) {

@@ -74,6 +74,19 @@ test('correction lowers family alarms, and changing settings retires simulation 
 	await expect(page.locator('[data-stat="alpha"]')).toHaveText('0.0010%');
 });
 
+test('near-certain timing predictions remain separate from exact observed counts', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto('.#statistical-testing');
+	await slider(page, 'stats-effect', 1);
+	await expect(page.locator('[data-stat="power"]')).toHaveText('>99.99%');
+	await expect(page.locator('[data-stat="missed"]')).toHaveText('<0.01%');
+	await page.getByRole('button', { name: 'Run 2,000 synthetic experiments' }).click();
+	await expect(page.locator('.stats-observed')).toContainText('2000/2000 single comparisons');
+	await slider(page, 'stats-effect', 0);
+	await expect(page.locator('.stats-observed')).toContainText('previous simulated counts have been cleared');
+	await expect(page.locator('[data-stat="power"]')).toHaveText('5.00%');
+});
+
 for (const theme of ['dark', 'light']) {
 	test(`statistics exercise is accessible and fits at 320px in ${theme}`, async ({ page }) => {
 		await page.setViewportSize({ width: 320, height: 850 });

@@ -35,8 +35,9 @@ export function analyzeTestPlan(p: TestPlan) {
 	const criticalZ = (lo + hi) / 2;
 	const shift = p.effect * Math.sqrt(p.samples / 2);
 	const power = normalCdf(-criticalZ - shift) + normalCdf(shift - criticalZ);
+	const missed = normalCdf(criticalZ - shift) - normalCdf(-criticalZ - shift);
 	return {
-		perTestAlpha, criticalZ, shift, power, missed: 1 - power,
+		perTestAlpha, criticalZ, shift, power, missed,
 		// Exact under independent null comparisons; Bonferroni's union bound below
 		// does not require independence when each test has its stated null size.
 		familyFalseAlarm: -Math.expm1(p.tests * Math.log1p(-perTestAlpha)),
