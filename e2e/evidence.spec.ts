@@ -22,7 +22,7 @@ test('query-scaling explanation follows z = t·√N/σ', async ({ page }) => {
 	await page.getByText('Which parts come from real HQC research?', { exact: true }).click();
 	await expect(page.locator('.why-details')).toContainText('The times are synthetic.');
 	await expect(page.getByRole('link', { name: /Divide and Surrender/ })).toHaveAttribute(
-		'href', 'https://www.usenix.org/conference/usenixsecurity24/presentation/schroder',
+		'href', 'https://www.usenix.org/conference/usenixsecurity24/presentation/schr%C3%B6der',
 	);
 });
 
