@@ -26,6 +26,21 @@ test('query-scaling explanation follows z = t·√N/σ', async ({ page }) => {
 	);
 });
 
+test('no timing signal still allows a majority-class baseline', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto('.');
+	await page.locator('#ct').check();
+	const panel = page.locator('#distinguisher');
+	await expect(panel.getByRole('status')).toHaveText('No signal');
+	await expect(panel).toContainText('The ideal symmetric prediction is 50% error.');
+	await expect(panel).toContainText('matches 27 of 32 bits without any timing measurements');
+	await slider(page, 'weight', 10);
+	await expect(panel).toContainText('matches 22 of 32 bits without any timing measurements');
+	await expect(panel).toContainText('Timing adds no information about which positions are errors.');
+	const audit = await new AxeBuilder({ page }).include('#distinguisher').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+	expect(audit.violations).toEqual([]);
+});
+
 test('a real null alarm stays a qualified alarm in prose, chip and announcement', async ({ page }) => {
 	await page.goto('.');
 	await page.evaluate(() => { Math.random = () => 174 / 0xffffffff; });

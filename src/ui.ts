@@ -170,20 +170,21 @@ function distinguisherSvg(d: Distinguisher): string {
     </svg>`;
 }
 
-function distinguisherMarkup(d: Distinguisher): string {
+function distinguisherMarkup(d: Distinguisher, weight: number, size: number): string {
 	const fmt = (x: number) => (Number.isFinite(x) ? x.toFixed(1) : '∞');
 	const zText = Number.isFinite(d.z) ? d.z.toFixed(1) + 'σ' : 'noise-free';
 	const errPct =
 		d.perBitError >= 0.005 ? (d.perBitError * 100).toFixed(1) + '%' : '<0.5%';
 	const expWrong = d.expectedWrong;
+	const noSignal = `The two timing distributions coincide. Timing adds no information about which positions are errors. The ideal symmetric prediction is 50% error. With ${weight} error positions, labeling every position clean still matches ${size - weight} of ${size} bits without any timing measurements.`;
 	const verdict = d.constantTime
-		? 'Constant time collapses the two distributions onto each other — there is no gap to detect, so every guess is a coin flip.'
+		? noSignal
 		: d.z === Infinity
-			? 'With zero noise the two distributions are spikes: one clean measurement per position recovers the whole key.'
+			? 'In the noiseless teaching model the two classes have distinct predicted times.'
 			: d.z >= 4
-				? 'The averaged distributions are cleanly separated — expect essentially perfect recovery.'
+				? 'The averaged distributions have little overlap, so the ideal model predicts few classification errors.'
 				: d.z >= 2
-					? 'The bells are pulling apart but still overlap — a few positions will flip. More queries or less noise finishes the job.'
+					? 'The bells still overlap. Under the model, averaging more independent queries or reducing noise lowers the expected error rate.'
 					: 'Heavy overlap: the averaged means still cross the threshold often, so recovery is unreliable. This is what too few queries (or too much noise) looks like.';
 
 	return `
@@ -197,8 +198,8 @@ function distinguisherMarkup(d: Distinguisher): string {
       Each position is one of two cases: the flip either <strong>removes</strong> a secret error
       (faster) or <strong>adds</strong> one (slower). Those two cases are two bell curves. A single
       query is the wide faint outline; averaging <span class="mono-inline">${d.trials}</span> queries
-      is the bold curve, narrower by <span class="mono-inline">√${d.trials}</span>. When the bold
-      bells clear the threshold, the key falls out.
+      is the bold curve, narrower by <span class="mono-inline">√${d.trials}</span>. Less overlap
+      reduces the probability of error at the ideal midpoint threshold.
     </p>
     <figure class="dist-figure">
       ${distinguisherSvg(d)}
@@ -227,12 +228,12 @@ function distinguisherMarkup(d: Distinguisher): string {
         <dd><span class="dist-stat-val">${zText}</span></dd>
       </div>
       <div class="dist-stat">
-        <dt>Error / position</dt>
+        <dt>Ideal error / position</dt>
         <dd><span class="dist-stat-val">${errPct}</span></dd>
       </div>
       <div class="dist-stat dist-stat--wide">
-        <dt>Expected wrong bits</dt>
-        <dd><span class="dist-stat-val">${expWrong < 0.05 ? '≈0' : expWrong.toFixed(1)}</span><span class="dist-stat-unit">of 32</span></dd>
+        <dt>Ideal expected wrong bits</dt>
+        <dd><span class="dist-stat-val">${expWrong < 0.05 ? '≈0' : expWrong.toFixed(1)}</span><span class="dist-stat-unit">of ${size}</span></dd>
       </div>
     </dl>
     <p class="panel-copy dist-verdict">${verdict}</p>
@@ -260,11 +261,7 @@ function distinguisherMarkup(d: Distinguisher): string {
         still predicts about 0.135% error per bit. Individual runs can still miss bits.
       </p>
     </details>
-    <p class="sr-only">${
-			d.constantTime
-				? 'Constant-time defense: the two decode-time distributions coincide, so recovery is no better than chance regardless of query count.'
-				: `Signal gap ${d.gap.toFixed(0)} time units, per-query noise ${fmt(d.sigmaQuery)}, averaged over ${d.trials} queries gives standard error ${fmt(d.sigmaMean)}, a separation of ${zText}, so about ${expWrong.toFixed(1)} of 32 bits are expected wrong.`
-		}</p>`;
+    ${d.constantTime ? '' : `<p class="sr-only">Signal gap ${d.gap.toFixed(0)} time units, per-query noise ${fmt(d.sigmaQuery)}, averaged over ${d.trials} queries gives standard error ${fmt(d.sigmaMean)}, a separation of ${zText}, so the ideal model expects about ${expWrong.toFixed(1)} of ${size} bits wrong.</p>`}`;
 }
 
 // --- the interactive attack lab -------------------------------------------
@@ -427,8 +424,9 @@ function renderLab(): HTMLElement {
 			// In side-by-side mode the vulnerable decoder is the interesting one to analyse.
 			constantTime: compare.checked ? false : ct.checked,
 		};
-		const d = analyzeDistinguisher(params, parseInt(weight.value, 10), parseInt(trials.value, 10));
-		distinguisherEl.innerHTML = distinguisherMarkup(d);
+		const currentWeight = parseInt(weight.value, 10);
+		const d = analyzeDistinguisher(params, currentWeight, parseInt(trials.value, 10));
+		distinguisherEl.innerHTML = distinguisherMarkup(d, currentWeight, N);
 	}
 
 	const sync = () => {
