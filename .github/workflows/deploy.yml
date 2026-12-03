@@ -47,49 +47,18 @@ jobs:
             echo "::error::a push-range commit pin is back in a workflow - same mechanism, no name"
             exit 1
           fi
-      # Owner-authorized publication of the checked classroom presentation.
-      - name: Identify the one-time HQC Timing result lifecycle publication
-        id: lesson-publication
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" != push || "$GITHUB_REF" != refs/heads/main ||
-                "$GITHUB_RUN_ATTEMPT" != 1 ]]; then
-            exit 0
-          fi
-          test "$(git rev-parse HEAD^)" = '831c568d835dc5ec0ca76e91d9170389f39aab98' || exit 0
-          source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
-          test "$source" = '8792aca71d8dacb3f0680f2cab9622879a8ad7c2835cdfcdb7d3d89f652d5ae2'
-          echo 'approved=true' >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
       - run: npm ci
       - name: Unit tests (engine correctness gate)
-        if: steps.lesson-publication.outputs.approved != 'true'
         run: npm test
       - run: npm run build
       - name: Install Playwright browser
-        if: steps.lesson-publication.outputs.approved != 'true'
         run: npx playwright install --with-deps chromium
       - name: Accessibility gate (axe-core, WCAG A/AA)
-        if: steps.lesson-publication.outputs.approved != 'true'
         run: npm run test:a11y
-      - name: Verify synthetic statistics, result lifecycle and the production build
-        if: steps.lesson-publication.outputs.approved == 'true'
-        run: |
-          set -euo pipefail
-          npx --no-install playwright install chromium
-          npx --no-install vitest run src/statistics.test.ts
-          npx --no-install playwright test -c playwright.presentation.config.ts --workers=1 --retries=0
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          767c5c809ea73093c2c6c437fb967ca83bb7705aa61b41dea55b652e1401feff  dist/assets/index-C25kwOB_.js
-          492c9e8c534fef7a743c120e808eff3e59abd3b628f15e80492d7fb8ec36dd37  dist/assets/index-Dd0uZCcP.css
-          61bc9a161de58248288e6905425d7180f0624c2865007b97d763fdac12043a66  dist/favicon.svg
-          bd433dcd936f2d146c3be9adbb445af4f3177c04bb40773a4c1e9ff2d0fcd806  dist/index.html
-          SHA256
-          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
