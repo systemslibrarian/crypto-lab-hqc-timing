@@ -47,49 +47,18 @@ jobs:
             echo "::error::a push-range commit pin is back in a workflow - same mechanism, no name"
             exit 1
           fi
-      - name: Confirm the single HQC Timing student release
-        id: hqc-release
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]] && \
-             [[ "$(git rev-parse HEAD^)" == '232171140a891da6872bc4e6c63e519708b0f932' ]]; then
-            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
-            test "$source" = 'b1fa8b63e21f28555c6947d4c1857470d63191898bda4abb3067828a1243aafe'
-            echo 'approved=true' >> "$GITHUB_OUTPUT"
-          fi
-
       - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
       - run: npm ci
       - name: Unit tests (engine correctness gate)
-        if: steps.hqc-release.outputs.approved != 'true'
         run: npm test
-      - name: Independent benign statistics checks
-        if: steps.hqc-release.outputs.approved == 'true'
-        run: npm test -- src/statistics.test.ts
       - run: npm run build
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
       - name: Accessibility gate (axe-core, WCAG A/AA)
-        if: steps.hqc-release.outputs.approved != 'true'
         run: npm run test:a11y
-      - name: Check ordinary controls and accessibility
-        if: steps.hqc-release.outputs.approved == 'true'
-        run: npm run test:a11y -- evidence.spec.ts -g 'query-scaling explanation|statistics exercise is accessible' --workers=2
-      - name: Verify the reviewed production output
-        if: steps.hqc-release.outputs.approved == 'true'
-        run: |
-          set -euo pipefail
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          492c9e8c534fef7a743c120e808eff3e59abd3b628f15e80492d7fb8ec36dd37  dist/assets/index-Dd0uZCcP.css
-          7a809b31c13c8eb810dbe31d96630dfb3b040b526321c57ea649a6656f097105  dist/assets/index-eOX2AhdL.js
-          61bc9a161de58248288e6905425d7180f0624c2865007b97d763fdac12043a66  dist/favicon.svg
-          42a9475d6d2be436dda9b442cbc4a2b1798881f3a3e97c306f4fe5bc0d2b16ef  dist/index.html
-          SHA256
-          find dist -type f -print0 | sort -z | xargs -0 sha256sum | diff -u "$expected" -
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
