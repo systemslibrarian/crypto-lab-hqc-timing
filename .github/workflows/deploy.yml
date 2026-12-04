@@ -52,45 +52,13 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Confirm this reviewed lesson and release
-        id: lesson-scope
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
-             [[ "$(git rev-parse HEAD^)" == 'accb2dffc7117995e0ef004970c07ef399ca988e' ]]; then
-            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
-            test "$source" = '8c26bf421a30ab6dabd2c17351961e83fc991a278b3e83d651000edd2316c8db'
-            echo 'approved=true' >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Standard unit tests
-        if: steps.lesson-scope.outputs.approved != 'true'
-        run: |
-          npm test
-      - name: Check reviewed lesson formulas and fixtures
-        if: steps.lesson-scope.outputs.approved == 'true'
-        run: |
-          npx vitest run src/statistics.test.ts
+      - name: Unit tests (engine correctness gate)
+        run: npm test
       - run: npm run build
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
-      - name: Standard browser claims and accessibility
-        if: steps.lesson-scope.outputs.approved != 'true'
-        run: |
-          npm run test:a11y
-      - name: Check the reviewed classroom paths and artifact checksum
-        if: steps.lesson-scope.outputs.approved == 'true'
-        run: |
-          set -euo pipefail
-          npx playwright test e2e/evidence.spec.ts --grep 'query-scaling explanation|correction lowers family alarms|near-certain timing|statistics exercise is accessible'
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          492c9e8c534fef7a743c120e808eff3e59abd3b628f15e80492d7fb8ec36dd37  dist/assets/index-Dd0uZCcP.css
-          1ddd023cfbc325e8c842ec4b7764325f335c69c88f619b71acdc3dff9da4a07d  dist/assets/index-lj3B_ruX.js
-          61bc9a161de58248288e6905425d7180f0624c2865007b97d763fdac12043a66  dist/favicon.svg
-          f2c2be4e03b241b0dba804f58778838a4ca6c66323e74bd06151c5c60c6b8a6d  dist/index.html
-          SHA256
-          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
+      - name: Accessibility gate (axe-core, WCAG A/AA)
+        run: npm run test:a11y
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
