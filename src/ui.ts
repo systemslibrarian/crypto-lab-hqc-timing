@@ -249,11 +249,14 @@ function distinguisherMarkup(d: Distinguisher, weight: number, size: number): st
       </p>
       <p class="dist-formula">P(wrong bit) = Φ(−z), &nbsp; z = margin ⁄ (σ⁄√N) = t·√N ⁄ σ</p>
       <p>
-        Because separation improves only as <span class="mono-inline">√N</span>, doubling the noise
-        requires <em>four times</em> the queries to preserve the same z; halving the noise requires
-        one-quarter as many. Constant-time
-        decoding sets <span class="mono-inline">gap = 0</span>, so <span class="mono-inline">z = 0</span>
-        and <span class="mono-inline">Φ(0) = ½</span> in this ideal model. Averaging gives no weight information when both time distributions are identical.
+        At fixed per-query noise, four times as many independent samples halve the standard error of the mean.
+        Doubling the per-query noise requires four times as many samples to keep the same separation.
+        Halving the per-query noise requires one-quarter as many.
+      </p>
+      <p>
+        The no-signal control sets <span class="mono-inline">gap = 0</span> by construction in this model.
+        The symmetric reference gives <span class="mono-inline">Φ(0) = ½</span>. These synthetic data
+        cannot establish that a real decoder is constant-time.
       </p>
       <p>
         The formula assumes an ideal midpoint threshold. The simulator estimates its threshold from the

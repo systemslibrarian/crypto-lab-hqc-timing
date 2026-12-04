@@ -13,9 +13,11 @@ test('query-scaling explanation follows z = t·√N/σ', async ({ page }) => {
 	await page.goto('.');
 	await page.getByText('The math', { exact: true }).click();
 	const math = page.locator('.dist-math');
-	await expect(math).toContainText('doubling the noise requires four times the queries');
-	await expect(math).toContainText('halving the noise requires one-quarter as many');
+	await expect(math).toContainText('Doubling the per-query noise requires four times as many samples');
+	await expect(math).toContainText('Halving the per-query noise requires one-quarter as many');
 	await expect(math).not.toContainText('halving the noise floor costs four times');
+	await expect(math).toContainText('four times as many independent samples halve the standard error');
+	await expect(math).toContainText('cannot establish that a real decoder is constant-time');
 	await expect(math).toContainText('ideal midpoint threshold');
 	await expect(math).toContainText('about 0.135% error per bit');
 	await expect(math).toContainText('Individual runs can still miss bits.');
