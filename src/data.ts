@@ -14,10 +14,10 @@ export const TIMELINE: TimelineEntry[] = [
 		year: '2020',
 		title: 'BCH decoder weight leak',
 		leak: 'Decoder runtime ∝ error weight',
-		body: 'Wafo-Tapa et al. showed the BCH decoder’s running time correlates with the weight of the error being corrected. A chosen-ciphertext timing attack recovered the HQC secret key in under a minute with 5,441 decoding requests, with success probability around 93%, against HQC’s 128-bit security parameters. The fix: a constant-time BCH decoder.',
+		body: 'Wafo-Tapa et al. measured how BCH decoder runtime varied with error weight in the historical HQC-128-1 implementation. The paper reports under a minute on its desktop test system, roughly 6,000 decoding requests and about 93% success. These figures describe the studied setup. The authors tested a constant-time BCH countermeasure for this decoder leak.',
 		source: {
-			label: 'Wafo-Tapa et al., IACR ePrint 2019/909',
-			url: 'https://eprint.iacr.org/2019/909',
+			label: 'Wafo-Tapa et al. (2020), Advances in Mathematics of Communications',
+			url: 'https://doi.org/10.3934/amc.2020126',
 		},
 	},
 	{
@@ -59,9 +59,9 @@ export interface DefenseItem {
 }
 
 export const DEFENSES: DefenseItem[] = [
-	{ good: true, title: 'Constant-time decoding', body: 'Always perform the worst-case amount of work regardless of the secret. No data-dependent branches, table lookups, or loop bounds.' },
+	{ good: true, title: 'Constant-time decoding', body: 'Keep control flow, memory access, and instruction timing independent of secret data. The public input length may still determine how much work is required.' },
 	{ good: true, title: 'Constant-time arithmetic', body: 'Avoid variable-time CPU instructions (e.g. division); use Barrett/Montgomery reductions and bit-sliced logic instead.' },
-	{ good: true, title: 'Verify the binary, not just the source', body: 'Check the compiled output (and CI) for secret-dependent branches; compiler optimizations can reintroduce leaks the source avoided.' },
+	{ good: true, title: 'Verify the binary, not just the source', body: 'Check the compiled output for secret-dependent control flow, memory access, and instruction timing. Repeat the checks for each supported compiler, optimization setting, and target platform.' },
 	{ good: false, title: 'Early-exit on success', body: 'Returning as soon as decoding succeeds leaks how much work was needed — exactly the weight signal this lab exploits.' },
 	{ good: false, title: 'Data-dependent table lookups', body: 'Indexing memory by secret values leaks through the cache, even when wall-clock time looks flat.' },
 	{ good: false, title: '“It’s fast enough” constant-time', body: 'Approximately constant time is not constant time. Sub-microsecond differences are measurable over many queries.' },
@@ -129,7 +129,7 @@ export const FACTS = {
 	scheme: 'HQC (Hamming Quasi-Cyclic)',
 	status: 'NIST-selected code-based KEM (2025)',
 	family: 'Code-based',
-	realQueries: '5,441',
+	realQueries: 'about 6,000',
 	realSuccess: '~93%',
 	realTime: 'under a minute',
 };

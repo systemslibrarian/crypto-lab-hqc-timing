@@ -23,6 +23,11 @@ test('query-scaling explanation follows z = t·√N/σ', async ({ page }) => {
 	await expect(math).toContainText('Individual runs can still miss bits.');
 	await page.getByText('Which parts come from real HQC research?', { exact: true }).click();
 	await expect(page.locator('.why-details')).toContainText('The times are synthetic.');
+	await expect(page.locator('.hero-metric-card')).toContainText('2020 HQC-128-1');
+	await expect(page.locator('.hero-metric-card')).toContainText('about 6,000 requests');
+	await expect(page.getByRole('link', { name: /Wafo-Tapa et al./ })).toHaveAttribute(
+		'href', 'https://doi.org/10.3934/amc.2020126',
+	);
 	await expect(page.getByRole('link', { name: /Divide and Surrender/ })).toHaveAttribute(
 		'href', 'https://www.usenix.org/conference/usenixsecurity24/presentation/schr%C3%B6der',
 	);

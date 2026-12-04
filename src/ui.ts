@@ -57,15 +57,14 @@ function renderHero(): HTMLElement {
       </div>
       <aside class="cl-hero-why" aria-label="Why it matters">
         <span class="cl-hero-why-label">WHY IT MATTERS</span>
-        <p class="cl-hero-why-text">A post-quantum scheme can have no known attack on its mathematics yet hand over its secret key because the code runs a hair slower on some inputs. The real 2020 attack recovered an HQC key in under a minute — proof that implementations, not just math, must be secure.</p>
+        <p class="cl-hero-why-text">Even when a scheme’s mathematics holds up, its implementation can leak through timing. A 2020 study demonstrated this in the historical HQC-128-1 implementation.</p>
       </aside>
     </header>
     <details class="why-details">
       <summary><span class="why-summary-text">Which parts come from real HQC research?</span></summary>
       <p>
-        The <em>attack</em> is real: Wafo-Tapa et al. (2020) recovered the HQC secret key in
-        under a minute using 5,441 timed decoding requests, exploiting a correlation between
-        the BCH decoder’s runtime and the error weight. Later work found further leaks in
+        Wafo-Tapa et al. (2020) linked BCH decoder runtime to error weight in a historical
+        HQC implementation. The figures below are from that study. Later work found further leaks in
         rejection sampling (2022), a division instruction (2024), and compiler-rewritten
         constant-time code (2026).
       </p>
@@ -81,7 +80,7 @@ function renderHero(): HTMLElement {
       <p class="hero-metric-label">${FACTS.scheme}</p>
       <dl class="hero-stats">
         <div class="hero-stat-row"><dt>Status</dt><dd>${FACTS.status}</dd></div>
-        <div class="hero-stat-row"><dt>Real attack</dt><dd>${FACTS.realQueries} queries</dd></div>
+        <div class="hero-stat-row"><dt>2020 HQC-128-1</dt><dd>${FACTS.realQueries} requests</dd></div>
         <div class="hero-stat-row"><dt>Success</dt><dd>${FACTS.realSuccess}</dd></div>
         <div class="hero-stat-row"><dt>Time</dt><dd>${FACTS.realTime}</dd></div>
       </dl>
