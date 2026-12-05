@@ -48,6 +48,25 @@ test('no timing signal still allows a majority-class baseline', async ({ page })
 	expect(audit.violations).toEqual([]);
 });
 
+test('ideal midpoint explanation distinguishes equal noiseless times from separated times', async ({ page }) => {
+	await page.goto('.');
+	await page.locator('#ct').check();
+	await slider(page, 'noise', 0);
+	const panel = page.locator('#distinguisher');
+	await expect(panel.getByRole('status')).toHaveText('No signal');
+	await expect(panel.getByRole('img')).toHaveAccessibleName('Both classes have the same decode time in the noiseless model.');
+	await page.getByText('The math', { exact: true }).click();
+	await expect(panel.locator('.dist-math')).toContainText('Both signal and noise are zero');
+	await expect(panel.locator('.dist-math')).not.toContainText('gap = 2·t = 16');
+	await expect(panel.locator('.dist-stats')).toContainText('No separation');
+	await expect(panel.locator('.dist-stats')).toContainText('50.0%');
+	await page.locator('#ct').uncheck();
+	await expect(panel.getByRole('img')).toHaveAccessibleName('The classes have two distinct decode times in the noiseless model.');
+	await page.getByText('The math', { exact: true }).click();
+	await expect(panel.locator('.dist-math')).toContainText('the ideal midpoint separates the two exact times');
+	await expect(panel.locator('.dist-stats')).toContainText('0.0%');
+});
+
 test('a real null alarm stays a qualified alarm in prose, chip and announcement', async ({ page }) => {
 	await page.goto('.');
 	await page.evaluate(() => { Math.random = () => 174 / 0xffffffff; });

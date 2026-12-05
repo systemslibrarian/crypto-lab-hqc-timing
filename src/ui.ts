@@ -151,17 +151,24 @@ function distinguisherSvg(d: Distinguisher): string {
 	const cleanOne = gaussPath(d.muClean, d.sigmaQuery, lo, hi, false);
 
 	const sameCenter = Math.abs(d.muError - d.muClean) < 0.001;
+	const description = d.sigmaQuery === 0
+		? sameCenter
+			? 'Both classes have the same decode time in the noiseless model.'
+			: 'The classes have two distinct decode times in the noiseless model.'
+		: sameCenter
+			? 'The decode-time distributions of the two classes coincide.'
+			: 'Two decode-time distributions and the ideal midpoint between them.';
 
 	return `
     <svg class="dist-svg" viewBox="0 0 ${DIST_W} ${DIST_H}" role="img"
-         aria-label="Two decode-time distributions and the decision threshold between them." preserveAspectRatio="none">
-      <title>Two decode-time distributions and the decision threshold between them.</title>
+         aria-label="${description}" preserveAspectRatio="none">
+      <title>${description}</title>
       <line class="dist-baseline" x1="${DIST_PAD_X}" y1="${DIST_BASE}" x2="${DIST_W - DIST_PAD_X}" y2="${DIST_BASE}" />
       <path class="dist-one dist-one--err" d="${errOne}" />
       ${sameCenter ? '' : `<path class="dist-one dist-one--clean" d="${cleanOne}" />`}
       <path class="dist-fill dist-fill--err" d="${errMean}" />
       <path class="dist-fill dist-fill--clean" d="${cleanMean}" />
-      <line class="dist-threshold" x1="${thrPx.toFixed(1)}" y1="${DIST_PAD_TOP - 4}" x2="${thrPx.toFixed(1)}" y2="${DIST_BASE}" />
+      ${sameCenter ? '' : `<line class="dist-threshold" x1="${thrPx.toFixed(1)}" y1="${DIST_PAD_TOP - 4}" x2="${thrPx.toFixed(1)}" y2="${DIST_BASE}" />`}
       <g class="dist-labels" aria-hidden="true">
         <text x="${errPx.toFixed(1)}" y="${DIST_BASE + 16}" text-anchor="middle" class="dist-tag dist-tag--err">removes error</text>
         ${sameCenter ? '' : `<text x="${cleanPx.toFixed(1)}" y="${DIST_BASE + 16}" text-anchor="middle" class="dist-tag dist-tag--clean">adds error</text>`}
@@ -171,11 +178,25 @@ function distinguisherSvg(d: Distinguisher): string {
 
 function distinguisherMarkup(d: Distinguisher, weight: number, size: number): string {
 	const fmt = (x: number) => (Number.isFinite(x) ? x.toFixed(1) : '∞');
-	const zText = Number.isFinite(d.z) ? d.z.toFixed(1) + 'σ' : 'noise-free';
+	const zText = d.constantTime ? 'No separation' : Number.isFinite(d.z) ? d.z.toFixed(1) + 'σ' : 'Distinct exact times';
 	const errPct =
-		d.perBitError >= 0.005 ? (d.perBitError * 100).toFixed(1) + '%' : '<0.5%';
+		d.sigmaQuery === 0 && !d.constantTime ? '0.0%' :
+			d.perBitError >= 0.005 ? (d.perBitError * 100).toFixed(1) + '%' : '<0.5%';
 	const expWrong = d.expectedWrong;
 	const noSignal = `The two timing distributions coincide. Timing adds no information about which positions are errors. The ideal symmetric prediction is 50% error. With ${weight} error positions, labeling every position clean still matches ${size - weight} of ${size} bits without any timing measurements.`;
+	const signalMath = `The two class means sit a fixed <span class="mono-inline">gap = 2·t = ${SIGNAL_GAP}</span> apart
+        (<span class="mono-inline">t</span> = time per extra error). The threshold is midway, so the
+        <span class="mono-inline">margin = t = ${DECISION_MARGIN}</span>.`;
+	const math = d.constantTime
+		? `The class means coincide. ${d.sigmaQuery === 0
+			? 'Both signal and noise are zero, so their ratio is undefined.'
+			: 'The midpoint margin and standardized separation are both zero.'}
+        The ideal symmetric reference assigns 50% error.`
+		: `${signalMath} ${d.sigmaQuery === 0
+			? 'At zero noise the ideal midpoint separates the two exact times, giving zero classification errors.'
+			: `Averaging <span class="mono-inline">N</span> queries reduces the noise on each position's mean
+        from <span class="mono-inline">σ</span> to <span class="mono-inline">σ⁄√N</span>. With the ideal
+        midpoint, the error probability is the Gaussian tail beyond the threshold:`}`;
 	const verdict = d.constantTime
 		? noSignal
 		: d.z === Infinity
@@ -195,18 +216,18 @@ function distinguisherMarkup(d: Distinguisher, weight: number, size: number): st
     </div>
     <p class="panel-copy">
       Each position is one of two cases: the flip either <strong>removes</strong> a secret error
-      (faster) or <strong>adds</strong> one (slower). Those two cases are two bell curves. A single
+      or <strong>adds</strong> one. ${d.constantTime ? 'Both have the same ideal time with the control enabled.' : 'Removing an error gives the lower ideal time.'}
+      ${d.sigmaQuery === 0 ? 'Each class has one exact time. The chart marks those times with narrow peaks.' : `A single
       query is the wide faint outline; averaging <span class="mono-inline">${d.trials}</span> queries
-      is the bold curve, narrower by <span class="mono-inline">√${d.trials}</span>. Less overlap
-      reduces the probability of error at the ideal midpoint threshold.
+      is the bold curve, narrower by a factor of <span class="mono-inline">√${d.trials}</span>.`}
     </p>
     <figure class="dist-figure">
       ${distinguisherSvg(d)}
       <figcaption class="dist-caption">
         <span class="dist-key"><span class="dist-key-swatch dist-key-swatch--err"></span>Flip a secret position</span>
         <span class="dist-key"><span class="dist-key-swatch dist-key-swatch--clean"></span>Flip a clean position</span>
-        <span class="dist-key"><span class="dist-key-swatch dist-key-swatch--thr"></span>Decision threshold</span>
-        <span class="dist-key dist-key--muted">Faint = one query · Bold = averaged</span>
+        ${d.constantTime ? '' : '<span class="dist-key"><span class="dist-key-swatch dist-key-swatch--thr"></span>Ideal midpoint</span>'}
+        ${d.sigmaQuery === 0 ? '' : '<span class="dist-key dist-key--muted">Faint = one query · Bold = averaged</span>'}
       </figcaption>
     </figure>
     <dl class="dist-stats" aria-label="Distinguisher statistics">
@@ -238,15 +259,8 @@ function distinguisherMarkup(d: Distinguisher, weight: number, size: number): st
     <p class="panel-copy dist-verdict">${verdict}</p>
     <details class="dist-math">
       <summary>The math</summary>
-      <p>
-        The two class means sit a fixed <span class="mono-inline">gap = 2·t = ${SIGNAL_GAP}</span> apart
-        (<span class="mono-inline">t</span> = time per extra error). The threshold is midway, so the
-        <span class="mono-inline">margin = t = ${DECISION_MARGIN}</span>. Averaging
-        <span class="mono-inline">N</span> queries reduces the noise on each position's mean from
-        <span class="mono-inline">σ</span> to <span class="mono-inline">σ⁄√N</span>. A position is
-        misread only when its mean crosses the threshold, a Gaussian tail:
-      </p>
-      <p class="dist-formula">P(wrong bit) = Φ(−z), &nbsp; z = margin ⁄ (σ⁄√N) = t·√N ⁄ σ</p>
+      <p>${math}</p>
+      ${!d.constantTime && d.sigmaQuery > 0 ? '<p class="dist-formula">P(wrong bit) = Φ(−z), &nbsp; z = margin ⁄ (σ⁄√N) = t·√N ⁄ σ</p>' : ''}
       <p>
         At fixed per-query noise, four times as many independent samples halve the standard error of the mean.
         Doubling the per-query noise requires four times as many samples to keep the same separation.
@@ -254,12 +268,13 @@ function distinguisherMarkup(d: Distinguisher, weight: number, size: number): st
       </p>
       <p>
         The no-signal control sets <span class="mono-inline">gap = 0</span> by construction in this model.
-        The symmetric reference gives <span class="mono-inline">Φ(0) = ½</span>. These synthetic data
+        These synthetic data
         cannot establish that a real decoder is constant-time.
       </p>
       <p>
-        The formula assumes an ideal midpoint threshold. The simulator estimates its threshold from the
-        observed minimum and maximum means. At <span class="mono-inline">z = 3</span>, the ideal model
+        The formula assumes an ideal midpoint threshold and Gaussian noise without clipping. The simulator
+        clips each time at zero and estimates its threshold from the observed minimum and maximum means.
+        At <span class="mono-inline">z = 3</span>, the ideal model
         still predicts about 0.135% error per bit. Individual runs can still miss bits.
       </p>
     </details>
