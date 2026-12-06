@@ -26,8 +26,8 @@ export const TIMELINE: TimelineEntry[] = [
 		leak: 'Re-encryption sampling timing',
 		body: 'Guo et al. (“Don’t Reject This”) found that even with a constant-time decoder, the rejection-sampling routine in the deterministic re-encryption step of decapsulation leaks secret-dependent timing in both HQC and BIKE — a structurally different key-recovery path.',
 		source: {
-			label: 'Guo et al., “Don’t Reject This” (TCHES 2022; ePrint 2021/1485)',
-			url: 'https://eprint.iacr.org/2021/1485',
+			label: 'Guo et al., “Don’t Reject This” (TCHES 2022)',
+			url: 'https://doi.org/10.46586/tches.v2022.i3.223-263',
 		},
 	},
 	{
@@ -44,10 +44,10 @@ export const TIMELINE: TimelineEntry[] = [
 		year: '2026',
 		title: 'Compiler-induced leak',
 		leak: 'Optimizer breaks constant-time',
-		body: 'Researchers found that certain compiler optimizations introduced secret-dependent control flow in the official AVX2 Reed–Muller decoder. The reported experiment used a co-located adversary with shared-library access. Check the compiled binary for the target build.',
+		body: 'Dong and Guo observed secret-dependent control flow in evaluated builds of the AVX2 Reed–Muller decoder after compiler optimization. Their experiment used a co-located adversary with access to the shared library. Recheck the compiled binary for each supported build.',
 		source: {
-			label: 'Dong & Guo, IACR ePrint 2026/693',
-			url: 'https://opencryptology.org/2026/693',
+			label: 'Dong and Guo, “Breaking Optimized HQC” (CRYPTO 2026)',
+			url: 'https://doi.org/10.1007/978-3-032-35398-6_8',
 		},
 	},
 ];
@@ -60,7 +60,7 @@ export interface DefenseItem {
 
 export const DEFENSES: DefenseItem[] = [
 	{ good: true, title: 'Constant-time decoding', body: 'Keep control flow, memory access, and instruction timing independent of secret data. The public input length may still determine how much work is required.' },
-	{ good: true, title: 'Constant-time arithmetic', body: 'Avoid variable-time CPU instructions (e.g. division); use Barrett/Montgomery reductions and bit-sliced logic instead.' },
+	{ good: true, title: 'Constant-time arithmetic', body: 'Use arithmetic with execution time independent of secrets. Barrett reduction can replace variable-time division. Check the emitted instructions and memory accesses for the supported build.' },
 	{ good: true, title: 'Verify the binary, not just the source', body: 'Check the compiled output for secret-dependent control flow, memory access, and instruction timing. Repeat the checks for each supported compiler, optimization setting, and target platform.' },
 	{ good: false, title: 'Early-exit on success', body: 'Returning as soon as decoding succeeds leaks how much work was needed — exactly the weight signal this lab exploits.' },
 	{ good: false, title: 'Data-dependent table lookups', body: 'Indexing memory by secret values leaks through the cache, even when wall-clock time looks flat.' },
@@ -113,7 +113,7 @@ export const PRESETS: Preset[] = [
 	{
 		id: 'noisy',
 		label: 'Too noisy',
-		desc: 'Heavy noise, few queries. Attack fails on its own.',
+		desc: 'Heavy noise, few queries. Individual results vary. A non-detection cannot establish that the signal is absent.',
 		weight: 5,
 		// Over 300 runs this averages 16.3 of 32 bits — chance is 16 — never
 		// reaches full recovery, and the distinguisher measured no leak in any

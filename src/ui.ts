@@ -832,7 +832,7 @@ function renderTimeline(): HTMLElement {
       <div>
         <p class="section-kicker">Real history</p>
         <h2 id="timeline-heading">Four Leaks, One Scheme</h2>
-        <p class="section-footnote">HQC has faced a sequence of timing side-channels — each fixed, each followed by a new one. A reminder that implementation security is an ongoing discipline, not a one-time checkbox.</p>
+        <p class="section-footnote">These reports concern different implementations and attack conditions. A fix for one timing leak leaves the rest of the implementation to be checked.</p>
       </div>
     </div>
     <div class="attack-flow">${items}</div>

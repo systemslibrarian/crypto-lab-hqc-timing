@@ -9,6 +9,22 @@ async function slider(page: Page, id: string, value: number) {
 	}, value);
 }
 
+test('history and defense distinguish individual reports and supported builds', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('.');
+  const history = page.getByRole('region', { name: 'Four Leaks, One Scheme' });
+  await expect(history).toContainText('different implementations and attack conditions');
+  await expect(history.getByRole('link', { name: /Don’t Reject This/ }))
+    .toHaveAttribute('href', 'https://doi.org/10.46586/tches.v2022.i3.223-263');
+  await expect(history.getByRole('link', { name: /Breaking Optimized HQC/ }))
+    .toHaveAttribute('href', 'https://doi.org/10.1007/978-3-032-35398-6_8');
+  const defense = page.getByRole('region', { name: 'Closing the Channel' });
+  await expect(defense).toContainText('Check the emitted instructions and memory accesses');
+  const scan = await new AxeBuilder({ page }).include('[aria-labelledby="timeline-heading"]')
+    .include('[aria-labelledby="defenses-heading"]').withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 test('query-scaling explanation follows z = t·√N/σ', async ({ page }) => {
 	await page.goto('.');
 	await page.getByText('The math', { exact: true }).click();
