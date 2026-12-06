@@ -50,6 +50,7 @@ export function renderStatistics(): HTMLElement {
 	const alpha = get<HTMLSelectElement>('stats-alpha');
 	const correction = get<HTMLInputElement>('stats-correction');
 	const seed = get<HTMLInputElement>('stats-seed');
+	const form = section.querySelector('form')!;
 	const predictions = section.querySelector<HTMLElement>('.stats-predictions')!;
 	const observed = section.querySelector<HTMLElement>('.stats-observed')!;
 	const read = (): TestPlan => ({ effect: Number(effect.value), samples: Number(samples.value), alpha: Number(alpha.value), tests: Number(tests.value), bonferroni: correction.checked });
@@ -71,10 +72,13 @@ export function renderStatistics(): HTMLElement {
 		${metric(p.effect === 0 ? 'Rejection rate for one null comparison' : 'Detect the selected effect in one comparison (power)', a.power, 'power')}
 		${metric(p.effect === 0 ? 'No alarm in one null comparison' : 'Miss the selected effect in one comparison', a.missed, 'missed')}</div>
 		<p>Familywise union bound: ≤ ${percent(a.familyBound)}. ${p.bonferroni ? 'Correction controls the planned family at the selected α.' : 'The selected α applies to each test, not to the whole family.'}</p>`;
-		observed.textContent = 'Settings changed. Run the experiment for these settings; previous simulated counts have been cleared.';
 	}
-	section.querySelector('form')!.addEventListener('input', paint);
-	section.querySelector('form')!.addEventListener('submit', (event) => {
+	form.addEventListener('input', (event) => {
+		// The seed changes the simulated sample, not the analytic prediction.
+		if (event.target !== seed) paint();
+		observed.textContent = 'Settings changed. Run the experiment for these settings; previous simulated counts have been cleared.';
+	});
+	form.addEventListener('submit', (event) => {
 		event.preventDefault();
 		if (!seed.reportValidity()) return;
 		const p = read(), r = simulateTestPlan(p, Number(seed.value));

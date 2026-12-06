@@ -128,6 +128,24 @@ test('near-certain timing predictions remain separate from exact observed counts
 	await expect(page.locator('[data-stat="power"]')).toHaveText('5.00%');
 });
 
+test('editing the experiment seed retires counts without replacing live predictions', async ({ page }) => {
+	await page.goto('.#statistical-testing');
+	const run = page.getByRole('button', { name: 'Run 2,000 synthetic experiments' });
+	const observed = page.locator('.stats-observed');
+	const prediction = page.locator('[data-stat="family"]');
+	await run.click();
+	await expect(observed).toContainText('Simulated with seed 474');
+	const originalPrediction = await prediction.elementHandle();
+	await page.getByLabel('Experiment seed').fill('475');
+	await expect(observed).toContainText('previous simulated counts have been cleared');
+	expect(await originalPrediction!.evaluate(node => node.isConnected)).toBe(true);
+	await expect(prediction).toHaveText('92.31%');
+	await run.click();
+	await expect(observed).toContainText('Simulated with seed 475');
+	await page.getByLabel('Use Bonferroni correction').check();
+	await expect(prediction).toHaveText('4.88%');
+});
+
 for (const theme of ['dark', 'light']) {
 	test(`statistics exercise is accessible and fits at 320px in ${theme}`, async ({ page }) => {
 		await page.setViewportSize({ width: 320, height: 850 });
