@@ -10,6 +10,8 @@ export function renderStatistics(): HTMLElement {
 		<h2 id="stats-heading">When a timing test gets it wrong</h2></div></div>
 		<p>A threshold can raise a false alarm when no difference exists, or miss a real difference.
 		<strong>Predict:</strong> what happens when you test 50 points instead of one? Then run the experiment.</p>
+		<p>Each run draws 2,000 all-null families and 2,000 separate single comparisons.
+		The same settings and seed reproduce the same counts.</p>
 		<form class="stats-controls">
 			<label>Effect size δ/σ <input id="stats-effect" type="range" min="0" max="1.5" step="0.05" value="0.35" /><output for="stats-effect"></output></label>
 			<label>Samples per group <input id="stats-samples" type="range" min="10" max="1000" step="10" value="100" /><output for="stats-samples"></output></label>
@@ -65,12 +67,15 @@ export function renderStatistics(): HTMLElement {
 	function paint() {
 		for (const input of [effect, samples, tests]) section.querySelector(`output[for="${input.id}"]`)!.textContent = input.value;
 		const p = read(), a = analyzeTestPlan(p);
-		const metric = (label: string, value: number, key: string) => `<div class="stats-metric"><strong>${label}</strong><span data-stat="${key}">${forecast(value)}</span><div class="stats-track" aria-hidden="true"><div style="width:${value * 100}%"></div></div></div>`;
+		const metric = (label: string, value: number, key: string, display = forecast(value)) => `<div class="stats-metric"><strong>${label}</strong><span data-stat="${key}">${display}</span><div class="stats-track" aria-hidden="true"><div style="width:${value * 100}%"></div></div></div>`;
 		predictions.innerHTML = `<p>Prediction: per-test α = <strong data-stat="alpha">${percent(a.perTestAlpha)}</strong>;
 		alarm when |Z| ≥ <strong>${a.criticalZ.toFixed(3)}</strong>.</p><div class="stats-metrics">
 		${metric('At least one false alarm across all-null tests', a.familyFalseAlarm, 'family')}
-		${metric(p.effect === 0 ? 'Rejection rate for one null comparison' : 'Detect the selected effect in one comparison (power)', a.power, 'power')}
+		${p.effect === 0
+			? metric('Rejection rate for one null comparison', a.perTestAlpha, 'power', percent(a.perTestAlpha))
+			: metric('Detect the selected effect in one comparison (power)', a.power, 'power')}
 		${metric(p.effect === 0 ? 'No alarm in one null comparison' : 'Miss the selected effect in one comparison', a.missed, 'missed')}</div>
+		${p.effect === 0 ? '<p>At zero effect, the model’s rejection probability is the per-test α.</p>' : ''}
 		<p>Familywise union bound: ≤ ${percent(a.familyBound)}. ${p.bonferroni ? 'Correction controls the planned family at the selected α.' : 'The selected α applies to each test, not to the whole family.'}</p>`;
 	}
 	form.addEventListener('input', (event) => {

@@ -129,6 +129,9 @@ test('correction lowers family alarms, and changing settings retires simulation 
 	await slider(page, 'stats-tests', 100);
 	await page.locator('#stats-alpha').selectOption('0.001');
 	await expect(page.locator('[data-stat="alpha"]')).toHaveText('0.0010%');
+	await expect(page.locator('[data-stat="power"]')).toHaveText('0.0010%');
+	await expect(page.locator('.stats-predictions')).toContainText('At zero effect, the model’s rejection probability is the per-test α.');
+
 });
 
 test('near-certain timing predictions remain separate from exact observed counts', async ({ page }) => {
@@ -151,6 +154,10 @@ test('editing the experiment seed retires counts without replacing live predicti
 	const prediction = page.locator('[data-stat="family"]');
 	await run.click();
 	await expect(observed).toContainText('Simulated with seed 474');
+	await expect(page.locator('#statistical-testing')).toContainText('The same settings and seed reproduce the same counts.');
+	const firstCounts = await observed.innerText();
+	await run.click();
+	await expect(observed).toHaveText(firstCounts);
 	const originalPrediction = await prediction.elementHandle();
 	await page.getByLabel('Experiment seed').fill('475');
 	await expect(observed).toContainText('previous simulated counts have been cleared');
