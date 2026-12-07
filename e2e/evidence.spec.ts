@@ -111,17 +111,42 @@ test('31 correct bits never renders full recovery; 32 does', async ({ page }) =>
 	await expect(page.locator('.recovery-out')).toContainText('Full toy-key recovery: 32/32');
 });
 
+test('statistics sliders keep their accessible names as their values change', async ({ page }) => {
+	await page.goto('.#statistical-testing');
+	const section = page.getByRole('region', { name: 'When a timing test gets it wrong' });
+	await expect(section.getByRole('button', { name: 'Run both simulations' })).toBeVisible();
+	await expect(section.locator('label output')).toHaveCount(0);
+	for (const [name, before, after] of [
+		['Effect size δ/σ', '0.35', '0.4'],
+		['Samples per group', '100', '110'],
+		['Planned tests', '50', '51'],
+	]) {
+		const control = page.getByRole('slider', { name, exact: true });
+		await expect(control).toHaveValue(before);
+		await control.press('ArrowRight');
+		await expect(control).toHaveValue(after);
+		await expect(control).toBeFocused();
+	}
+});
+
 test('correction lowers family alarms, and changing settings retires simulation results', async ({ page }) => {
 	await page.goto('.#statistical-testing');
 	await expect(page.locator('[data-stat="family"]')).toHaveText('92.31%');
-	await page.getByRole('button', { name: 'Run 2,000 synthetic experiments' }).click();
+	await page.getByRole('button', { name: 'Run both simulations' }).click();
 	await expect(page.locator('.stats-observed')).toContainText('Simulated with seed 474');
 	await page.getByLabel('Use Bonferroni correction').check();
 	await expect(page.locator('[data-stat="family"]')).toHaveText('4.88%');
 	await expect(page.locator('.stats-observed')).toContainText('previous simulated counts have been cleared');
+	await slider(page, 'stats-tests', 1);
+	await expect(page.locator('[data-stat="family"]')).toHaveText('5.00%');
+	const powerWithCorrection = await page.locator('[data-stat="power"]').innerText();
+	await page.getByLabel('Use Bonferroni correction').uncheck();
+	await expect(page.locator('[data-stat="family"]')).toHaveText('5.00%');
+	await expect(page.locator('[data-stat="power"]')).toHaveText(powerWithCorrection);
+	await page.getByLabel('Use Bonferroni correction').check();
 	await slider(page, 'stats-effect', 0);
 	await expect(page.locator('.stats-predictions')).toContainText('Rejection rate for one null comparison');
-	await page.getByRole('button', { name: 'Run 2,000 synthetic experiments' }).click();
+	await page.getByRole('button', { name: 'Run both simulations' }).click();
 	await expect(page.locator('.stats-observed')).toContainText('raised a false alarm');
 	await page.locator('#stats-samples').focus();
 	await page.keyboard.press('ArrowRight');
@@ -140,7 +165,7 @@ test('near-certain timing predictions remain separate from exact observed counts
 	await slider(page, 'stats-effect', 1);
 	await expect(page.locator('[data-stat="power"]')).toHaveText('>99.99%');
 	await expect(page.locator('[data-stat="missed"]')).toHaveText('<0.01%');
-	await page.getByRole('button', { name: 'Run 2,000 synthetic experiments' }).click();
+	await page.getByRole('button', { name: 'Run both simulations' }).click();
 	await expect(page.locator('.stats-observed')).toContainText('2000/2000 single comparisons');
 	await slider(page, 'stats-effect', 0);
 	await expect(page.locator('.stats-observed')).toContainText('previous simulated counts have been cleared');
@@ -149,7 +174,7 @@ test('near-certain timing predictions remain separate from exact observed counts
 
 test('editing the experiment seed retires counts without replacing live predictions', async ({ page }) => {
 	await page.goto('.#statistical-testing');
-	const run = page.getByRole('button', { name: 'Run 2,000 synthetic experiments' });
+	const run = page.getByRole('button', { name: 'Run both simulations' });
 	const observed = page.locator('.stats-observed');
 	const prediction = page.locator('[data-stat="family"]');
 	await run.click();
@@ -175,7 +200,7 @@ for (const theme of ['dark', 'light']) {
 		await page.goto('.#statistical-testing');
 		await page.evaluate(t => document.documentElement.setAttribute('data-theme', t), theme);
 		await page.locator('#statistical-testing summary').click();
-		await page.getByRole('button', { name: 'Run 2,000 synthetic experiments' }).click();
+		await page.getByRole('button', { name: 'Run both simulations' }).click();
 		const violations = (await new AxeBuilder({ page }).include('#statistical-testing').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations;
 		expect(violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.target) }))).toEqual([]);
 		// axe's `label` rule accepts a bare `placeholder` as an accessible name, so a

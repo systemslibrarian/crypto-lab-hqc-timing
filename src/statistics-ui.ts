@@ -13,20 +13,21 @@ export function renderStatistics(): HTMLElement {
 		<p>Each run draws 2,000 all-null families and 2,000 separate single comparisons.
 		The same settings and seed reproduce the same counts.</p>
 		<form class="stats-controls">
-			<label>Effect size δ/σ <input id="stats-effect" type="range" min="0" max="1.5" step="0.05" value="0.35" /><output for="stats-effect"></output></label>
-			<label>Samples per group <input id="stats-samples" type="range" min="10" max="1000" step="10" value="100" /><output for="stats-samples"></output></label>
+			<div class="stats-slider"><label for="stats-effect">Effect size δ/σ</label><input id="stats-effect" type="range" min="0" max="1.5" step="0.05" value="0.35" /><output for="stats-effect" aria-hidden="true"></output></div>
+			<div class="stats-slider"><label for="stats-samples">Samples per group</label><input id="stats-samples" type="range" min="10" max="1000" step="10" value="100" /><output for="stats-samples" aria-hidden="true"></output></div>
 			<label>Significance level α <select id="stats-alpha"><option value="0.05">5%</option><option value="0.01">1%</option><option value="0.001">0.1%</option></select></label>
-			<label>Planned tests <input id="stats-tests" type="range" min="1" max="100" step="1" value="50" /><output for="stats-tests"></output></label>
+			<div class="stats-slider"><label for="stats-tests">Planned tests</label><input id="stats-tests" type="range" min="1" max="100" step="1" value="50" /><output for="stats-tests" aria-hidden="true"></output></div>
 			<label class="stats-check"><input id="stats-correction" type="checkbox" /> Use Bonferroni correction</label>
 			<label>Experiment seed <input id="stats-seed" type="number" min="1" max="4294967295" step="1" value="474" required /></label>
-			<button class="run-button" type="submit">Run 2,000 synthetic experiments</button>
+			<button class="run-button" type="submit">Run both simulations</button>
 		</form>
 		<p>Two equally sized groups have independent normal observations and a <strong>known common σ</strong>.
 		Effect size is the mean difference δ divided by σ. The two-sided test uses
 		<code>Z = (mean₁ − mean₂) / (σ√(2/n))</code>. These assumptions define this separate teaching model.</p>
 		<div class="stats-predictions" aria-live="polite" aria-atomic="true"></div>
 		<p class="stats-observed" role="status" aria-atomic="true">Run the experiment to compare simulated counts with the predictions.</p>
-		<p><strong>Explain:</strong> why does correction reduce false alarms but make a small difference harder to detect?
+		<p><strong>Explain:</strong> with more than one planned test, why does dividing α by the number of tests
+		reduce the chance of a family false alarm but make a small difference harder to detect in a single comparison?
 		Increase the sample count and compare again. Set the effect to zero: the rejection rate is then a false-alarm rate, not successful leakage detection.</p>
 		<details><summary>State the limit: what this experiment establishes</summary>
 			<p>Each run samples 2,000 independent families with all tests truly null, plus 2,000 separate

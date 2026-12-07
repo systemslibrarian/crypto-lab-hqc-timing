@@ -1121,7 +1121,7 @@
 	gap: 1.2rem;
 	margin: 1.5rem 0;
 }
-.stats-controls label { display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
+.stats-controls label, .stats-slider { display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
 .stats-controls input, .stats-controls select, .stats-controls button {
 	font: inherit; max-width: 100%; min-height: 44px;
 }
