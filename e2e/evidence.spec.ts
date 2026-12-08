@@ -209,3 +209,17 @@ for (const theme of ['dark', 'light']) {
 		expect(await page.locator('#statistical-testing').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
 	});
 }
+
+test('Bonferroni shows the configured rate divided by the planned tests', async ({ page }) => {
+	await page.goto('.#statistical-testing');
+	await page.getByLabel('Use Bonferroni correction').check();
+	await page.locator('#stats-alpha').selectOption('0.001');
+	await slider(page, 'stats-tests', 3);
+	const predictions = page.locator('.stats-predictions');
+	await expect(predictions).toContainText('per-test α = 0.10% ÷ 3');
+	await expect(predictions).toContainText('Approximate cutoff: 3.588');
+	await expect(page.locator('[data-stat="alpha"]')).toHaveText('0.03%');
+	await page.getByLabel('Use Bonferroni correction').uncheck();
+	await expect(predictions).toContainText('per-test α = 0.10%');
+	await expect(predictions).not.toContainText('÷ 3');
+});

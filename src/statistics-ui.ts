@@ -69,8 +69,11 @@ export function renderStatistics(): HTMLElement {
 		for (const input of [effect, samples, tests]) section.querySelector(`output[for="${input.id}"]`)!.textContent = input.value;
 		const p = read(), a = analyzeTestPlan(p);
 		const metric = (label: string, value: number, key: string, display = forecast(value)) => `<div class="stats-metric"><strong>${label}</strong><span data-stat="${key}">${display}</span><div class="stats-track" aria-hidden="true"><div style="width:${value * 100}%"></div></div></div>`;
-		predictions.innerHTML = `<p>Prediction: per-test α = <strong data-stat="alpha">${percent(a.perTestAlpha)}</strong>;
-		alarm when |Z| ≥ <strong>${a.criticalZ.toFixed(3)}</strong>.</p><div class="stats-metrics">
+		const alphaCalculation = p.bonferroni
+			? `${percent(p.alpha)} ÷ ${p.tests} (rounded to <strong data-stat="alpha">${percent(a.perTestAlpha)}</strong>)`
+			: `<strong data-stat="alpha">${percent(a.perTestAlpha)}</strong>`;
+		predictions.innerHTML = `<p>Prediction: per-test α = ${alphaCalculation}.
+		Raise an alarm when |Z| reaches the cutoff. Approximate cutoff: <strong>${a.criticalZ.toFixed(3)}</strong>.</p><div class="stats-metrics">
 		${metric('At least one false alarm across all-null tests', a.familyFalseAlarm, 'family')}
 		${p.effect === 0
 			? metric('Rejection rate for one null comparison', a.perTestAlpha, 'power', percent(a.perTestAlpha))
