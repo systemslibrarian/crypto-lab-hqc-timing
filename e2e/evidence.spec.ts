@@ -223,3 +223,25 @@ test('Bonferroni shows the configured rate divided by the planned tests', async 
 	await expect(predictions).toContainText('per-test α = 0.10%');
 	await expect(predictions).not.toContainText('÷ 3');
 });
+
+
+test('historical scope stays explicit at the controls, defenses and footer', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('.');
+  const lab = page.getByRole('region', { name: 'Timing Oracle Lab' });
+  await expect(lab).toContainText('the simulator can still make mistakes');
+  await expect(lab.getByRole('checkbox', { name: /Constant-time defense/ }))
+    .toHaveAccessibleName(/remove the model’s weight-dependent timing term/);
+
+  const defense = page.getByRole('region', { name: 'Closing the Channel' });
+  await expect(defense).toContainText('full decapsulation path in the compiled build');
+  await expect(defense).toContainText('including decoding and re-encryption');
+  await expect(defense).not.toContainText('production HQC uses constant-time decoders');
+  const footer = page.getByRole('contentinfo');
+  await expect(footer).toContainText('omits real HQC ciphertext construction, BCH decoding, and the published blockwise recovery procedure');
+  await expect(footer).not.toContainText('attack structure mirrors');
+  const audit = await new AxeBuilder({ page })
+    .include('#lab-controls').include('[aria-labelledby="defenses-heading"]')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(audit.violations).toEqual([]);
+});

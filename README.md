@@ -43,7 +43,7 @@ Regression cases use the timing lab's own seed derivation: seed 174, weight 5, n
 ## Real-World Usage
 
 - **HQC standardisation** — NIST selected HQC in 2025 as a code-based KEM, providing algorithmic diversity alongside lattice-based ML-KEM; its implementation security is now under intense scrutiny.
-- **Constant-time BCH/Reed-Muller decoding** — the standard mitigation, performing worst-case work on every decode regardless of the secret, adopted after the 2020 attack.
+- **Constant-time decoding** — the 2020 study evaluated a constant-time BCH decoder for the weight-dependent signal it observed. Check the full decapsulation path in each compiled build, including decoding and re-encryption.
 - **Barrett reduction** — the 2024 HQC report discusses replacing variable-time division. Verify that the compiled instructions and memory accesses are independent of secrets on the target.
 - **Binary-level constant-time verification** — tooling and CI checks that inspect compiled output for secret-dependent branches, motivated by the 2026 compiler-induced leak.
 - **Chosen-ciphertext hardening (FO transform)** — Fujisaki–Okamoto variants can yield chosen-ciphertext security under their stated assumptions and models. The proof does not cover timing leakage from the implementation. Re-encryption must be checked alongside decoding. See [Hofheinz, Hövelmanns and Kiltz, TCC 2017](https://doi.org/10.1007/978-3-319-70500-2_12).

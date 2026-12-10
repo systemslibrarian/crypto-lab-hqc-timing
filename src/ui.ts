@@ -292,10 +292,10 @@ function renderLab(): HTMLElement {
         <p class="section-kicker">Live attack</p>
         <h2 id="playground-heading" tabindex="-1">Timing Oracle Lab</h2>
         <p class="section-footnote">
-          For each codeword position, the attacker flips that bit and times the decode. Flipping
-          a true error position <em>removes</em> an error (faster); flipping a clean position
-          <em>adds</em> one (slower). Averaging beats the noise and reveals the secret — the
-          distinguisher panel below shows exactly how much averaging that takes.
+          In this model, changing one of 32 positions either <em>removes</em> an error (lower
+          ideal time) or <em>adds</em> one (higher ideal time). Averaging reduces independent
+          noise. The distinguisher predicts classification error under an ideal threshold;
+          the simulator can still make mistakes.
         </p>
       </div>
     </div>
@@ -374,7 +374,7 @@ function renderLab(): HTMLElement {
           <input id="ct" name="ct" type="checkbox" />
           <span class="toggle-text">
             <span class="toggle-title">Constant-time defense</span>
-            <span class="control-help">flatten every decode to worst-case work</span>
+            <span class="control-help">remove the model’s weight-dependent timing term</span>
           </span>
         </label>
         <label class="toggle-wrap" for="compare">
@@ -869,7 +869,7 @@ function renderDefenses(): HTMLElement {
     </div>
     <div class="warning-banner" role="note">
       <span class="warning-icon" aria-hidden="true">⚠️</span>
-      <span>This is a teaching simulation with an abstract timing model, not real HQC. It shows the <em>shape</em> of the attack; production HQC uses constant-time decoders and far larger parameters.</span>
+      <span>The constant-time control removes the modeled decoder signal. For an HQC deployment, check the full decapsulation path in the compiled build, including decoding and re-encryption.</span>
     </div>
   `;
 	return section;
@@ -880,9 +880,8 @@ function renderFooter(): HTMLElement {
 	footer.setAttribute('role', 'contentinfo');
 	footer.innerHTML = `
     <p class="section-footnote">
-      Timing model is abstract (work ∝ error weight + Gaussian noise) to make the side-channel
-      visible without a full HQC implementation. The attack structure mirrors the documented
-      chosen-ciphertext timing attack on HQC’s code decoder. Educational use only.
+      The Gaussian timing model is inspired by the historical link between error weight and decoder time.
+      It omits real HQC ciphertext construction, BCH decoding, and the published blockwise recovery procedure.
     </p>
     <p class="footer-links">
       <a href="https://github.com/systemslibrarian/crypto-lab-hqc-timing" rel="noopener">Source on GitHub</a>

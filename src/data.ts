@@ -81,7 +81,7 @@ export const PRESETS: Preset[] = [
 	{
 		id: 'easy',
 		label: 'Easy break',
-		desc: 'Low noise, plenty of queries. Full recovery in seconds.',
+		desc: 'Low noise, many samples. The toy model typically classifies all 32 positions correctly.',
 		weight: 5,
 		noise: 1,
 		trials: 200,
