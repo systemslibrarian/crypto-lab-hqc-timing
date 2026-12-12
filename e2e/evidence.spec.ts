@@ -132,10 +132,12 @@ test('statistics sliders keep their accessible names as their values change', as
 test('correction lowers family alarms, and changing settings retires simulation results', async ({ page }) => {
 	await page.goto('.#statistical-testing');
 	await expect(page.locator('[data-stat="family"]')).toHaveText('92.31%');
+	await expect(page.getByText('At least one false alarm with independent all-null tests')).toBeVisible();
 	await page.getByRole('button', { name: 'Run both simulations' }).click();
 	await expect(page.locator('.stats-observed')).toContainText('Simulated with seed 474');
 	await page.getByLabel('Use Bonferroni correction').check();
 	await expect(page.locator('[data-stat="family"]')).toHaveText('4.88%');
+	await expect(page.locator('.stats-predictions')).toContainText('Familywise union bound: ≤ 5.00%. With valid individual tests, this bound holds even when tests are dependent.');
 	await expect(page.locator('.stats-observed')).toContainText('previous simulated counts have been cleared');
 	await slider(page, 'stats-tests', 1);
 	await expect(page.locator('[data-stat="family"]')).toHaveText('5.00%');

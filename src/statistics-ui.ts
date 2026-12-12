@@ -74,13 +74,13 @@ export function renderStatistics(): HTMLElement {
 			: `<strong data-stat="alpha">${percent(a.perTestAlpha)}</strong>`;
 		predictions.innerHTML = `<p>Prediction: per-test α = ${alphaCalculation}.
 		Raise an alarm when |Z| reaches the cutoff. Approximate cutoff: <strong>${a.criticalZ.toFixed(3)}</strong>.</p><div class="stats-metrics">
-		${metric('At least one false alarm across all-null tests', a.familyFalseAlarm, 'family')}
+		${metric('At least one false alarm with independent all-null tests', a.familyFalseAlarm, 'family')}
 		${p.effect === 0
 			? metric('Rejection rate for one null comparison', a.perTestAlpha, 'power', percent(a.perTestAlpha))
 			: metric('Detect the selected effect in one comparison (power)', a.power, 'power')}
 		${metric(p.effect === 0 ? 'No alarm in one null comparison' : 'Miss the selected effect in one comparison', a.missed, 'missed')}</div>
 		${p.effect === 0 ? '<p>At zero effect, the model’s rejection probability is the per-test α.</p>' : ''}
-		<p>Familywise union bound: ≤ ${percent(a.familyBound)}. ${p.bonferroni ? 'Correction controls the planned family at the selected α.' : 'The selected α applies to each test, not to the whole family.'}</p>`;
+		<p>Familywise union bound: ≤ ${percent(a.familyBound)}. ${p.bonferroni ? 'With valid individual tests, this bound holds even when tests are dependent.' : 'The selected α applies to each test, not to the whole family.'}</p>`;
 	}
 	form.addEventListener('input', (event) => {
 		// The seed changes the simulated sample, not the analytic prediction.
