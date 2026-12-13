@@ -72,6 +72,11 @@ export function renderStatistics(): HTMLElement {
 		const alphaCalculation = p.bonferroni
 			? `${percent(p.alpha)} ÷ ${p.tests} (rounded to <strong data-stat="alpha">${percent(a.perTestAlpha)}</strong>)`
 			: `<strong data-stat="alpha">${percent(a.perTestAlpha)}</strong>`;
+		const familyExplanation = p.tests === 1
+			? 'With one test, the family false-alarm probability equals the per-test α.'
+			: p.bonferroni
+				? 'With valid individual tests, this bound holds even when tests are dependent.'
+				: 'The selected α applies to each test, not to the whole family.';
 		predictions.innerHTML = `<p>Prediction: per-test α = ${alphaCalculation}.
 		Raise an alarm when |Z| reaches the cutoff. Approximate cutoff: <strong>${a.criticalZ.toFixed(3)}</strong>.</p><div class="stats-metrics">
 		${metric('At least one false alarm with independent all-null tests', a.familyFalseAlarm, 'family')}
@@ -80,7 +85,7 @@ export function renderStatistics(): HTMLElement {
 			: metric('Detect the selected effect in one comparison (power)', a.power, 'power')}
 		${metric(p.effect === 0 ? 'No alarm in one null comparison' : 'Miss the selected effect in one comparison', a.missed, 'missed')}</div>
 		${p.effect === 0 ? '<p>At zero effect, the model’s rejection probability is the per-test α.</p>' : ''}
-		<p>Familywise union bound: ≤ ${percent(a.familyBound)}. ${p.bonferroni ? 'With valid individual tests, this bound holds even when tests are dependent.' : 'The selected α applies to each test, not to the whole family.'}</p>`;
+		<p>Familywise union bound: ≤ ${percent(a.familyBound)}. ${familyExplanation}</p>`;
 	}
 	form.addEventListener('input', (event) => {
 		// The seed changes the simulated sample, not the analytic prediction.

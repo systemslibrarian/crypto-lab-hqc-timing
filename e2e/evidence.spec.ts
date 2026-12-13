@@ -143,8 +143,11 @@ test('correction lowers family alarms, and changing settings retires simulation 
 	await slider(page, 'stats-tests', 1);
 	await expect(page.locator('[data-stat="family"]')).toHaveText('5.00%');
 	const powerWithCorrection = await page.locator('[data-stat="power"]').innerText();
+	const oneTest = 'With one test, the family false-alarm probability equals the per-test α.';
+	await expect(page.locator('.stats-predictions')).toContainText(oneTest);
 	await page.getByLabel('Use Bonferroni correction').uncheck();
 	await expect(page.locator('[data-stat="family"]')).toHaveText('5.00%');
+	await expect(page.locator('.stats-predictions')).toContainText(oneTest);
 	await expect(page.locator('[data-stat="power"]')).toHaveText(powerWithCorrection);
 	await page.getByLabel('Use Bonferroni correction').check();
 	await slider(page, 'stats-effect', 0);
