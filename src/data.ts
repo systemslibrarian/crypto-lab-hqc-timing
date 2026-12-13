@@ -13,7 +13,7 @@ export const TIMELINE: TimelineEntry[] = [
 	{
 		year: '2020',
 		title: 'BCH decoder weight leak',
-		leak: 'Decoder runtime ∝ error weight',
+		leak: 'Measured BCH decoding time varied with error weight',
 		body: 'Wafo-Tapa et al. measured how BCH decoder runtime varied with error weight in the historical HQC-128-1 implementation. The paper reports under a minute on its desktop test system, roughly 6,000 decoding requests and about 93% success. These figures describe the studied setup. The authors tested a constant-time BCH countermeasure for this decoder leak.',
 		source: {
 			label: 'Wafo-Tapa et al. (2020), Advances in Mathematics of Communications',

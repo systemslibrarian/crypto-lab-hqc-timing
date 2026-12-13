@@ -14,6 +14,7 @@ test('history and defense distinguish individual reports and supported builds', 
   await page.goto('.');
   const history = page.getByRole('region', { name: 'Four Leaks, One Scheme' });
   await expect(history).toContainText('different implementations and attack conditions');
+  await expect(history).toContainText('Measured BCH decoding time varied with error weight');
   await expect(history.getByRole('link', { name: /Don’t Reject This/ }))
     .toHaveAttribute('href', 'https://doi.org/10.46586/tches.v2022.i3.223-263');
   await expect(history.getByRole('link', { name: /Breaking Optimized HQC/ }))
