@@ -22,6 +22,8 @@ A live **distinguisher panel** sits above the results and updates as you drag th
 
 The timing panel’s Gaussian prediction uses unclipped measurements and the ideal midpoint. The simulation clips measurement times at zero and estimates its threshold from the observed means. At zero noise, two distinct ideal times are perfectly separable. With the constant-time control enabled, both ideal times are equal and the timing measurement cannot distinguish them, even at zero noise.
 
+**Copy** in the timing model confirms which seed was copied. If clipboard access is unavailable, select and copy the displayed seed. Record the model settings alongside the seed to reproduce a run.
+
 ## Statistical testing exercise
 
 The **[Evidence lab](https://systemslibrarian.github.io/crypto-lab-hqc-timing/#statistical-testing)** teaches false alarms, missed detections and planned multiple comparisons. Predict a change, adjust effect size δ/σ, samples per group, significance level and number of tests, then compare analytic predictions with 2,000 seeded all-null families and a separate 2,000 single comparisons at the chosen effect. Repeating the same settings and seed reproduces the counts. At zero effect, the single-test rejection probability equals the per-test significance level. Optional Bonferroni correction makes the false-alarm/power tradeoff visible. Changing any setting retires previous simulation results.

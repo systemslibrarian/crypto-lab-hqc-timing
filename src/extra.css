@@ -216,6 +216,16 @@
   letter-spacing: 0.06em;
 }
 
+.seed-copy-status {
+  flex-basis: 100%;
+  color: var(--ink-strong);
+  font-size: 0.82rem;
+}
+
+.seed-copy-status:empty {
+  flex-basis: 0;
+}
+
 .seed-button {
   display: inline-flex;
   align-items: center;

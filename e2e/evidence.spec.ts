@@ -251,3 +251,42 @@ test('historical scope stays explicit at the controls, defenses and footer', asy
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(audit.violations).toEqual([]);
 });
+
+test('copying the classroom seed reports the copied value or a manual fallback', async ({ page }) => {
+  await page.addInitScript(() => {
+    let writes = 0;
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async (value: string) => {
+          document.documentElement.dataset.clipboardSeed = value;
+          if (++writes === 3) throw new DOMException('Clipboard denied', 'NotAllowedError');
+        },
+      },
+    });
+  });
+  await page.setViewportSize({ width: 320, height: 850 });
+  await page.goto('.');
+  const controls = page.getByRole('group', { name: 'Run reproducibility' });
+  const seed = (await controls.locator('#seed-value').textContent())!;
+  expect(seed).toMatch(/^0x[0-9a-f]{8}$/);
+  const copy = controls.getByRole('button', { name: 'Copy seed to clipboard' });
+  const status = controls.getByRole('status');
+  await expect(status).toHaveAttribute('aria-atomic', 'true');
+
+  await copy.press('Enter');
+  await expect(status).toHaveText(`Copied seed ${seed}.`);
+  await copy.press('Enter');
+  await expect(status).toHaveText(`Copied seed ${seed}.`);
+  await expect(page.locator('html')).toHaveAttribute('data-clipboard-seed', seed);
+  await expect(copy).toBeFocused();
+  await expect(copy.locator('.seed-button-text')).toHaveText('Copy');
+
+  await copy.press('Enter');
+  await expect(status).toHaveText('Clipboard unavailable. Select and copy the displayed seed.');
+  await expect(copy).toBeFocused();
+  await expect(controls.locator('#seed-value')).toHaveText(seed);
+  const { violations } = await new AxeBuilder({ page }).include('.seed-row')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(violations).toEqual([]);
+});

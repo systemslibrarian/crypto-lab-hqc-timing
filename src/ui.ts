@@ -397,6 +397,7 @@ function renderLab(): HTMLElement {
           <span class="seed-icon" aria-hidden="true">⧉</span>
           <span class="seed-button-text">Copy</span>
         </button>
+        <span id="seed-copy-status" class="seed-copy-status" role="status" aria-atomic="true"></span>
       </div>
 
       <div class="control-group control-group--actions">
@@ -426,6 +427,7 @@ function renderLab(): HTMLElement {
 	const rerollBtn = $('reroll') as HTMLButtonElement;
 	const seedLockBtn = $('seed-lock') as HTMLButtonElement;
 	const seedCopyBtn = $('seed-copy') as HTMLButtonElement;
+	const seedCopyStatus = $('seed-copy-status');
 	const seedValue = $('seed-value');
 	const labResults = $('lab-results');
 	const form = $('lab-controls') as HTMLFormElement;
@@ -486,6 +488,7 @@ function renderLab(): HTMLElement {
 
 	let currentSeed = randomSeed();
 	let seedLocked = false;
+	let copyRequest = 0;
 
 	function refreshSeedChip(): void {
 		seedValue.textContent = formatSeed(currentSeed);
@@ -691,7 +694,11 @@ function renderLab(): HTMLElement {
 
 	function run(forceNewSeed = false): void {
 		retireResult('Running the timing model for these settings…');
-		if (forceNewSeed || !seedLocked) currentSeed = randomSeed();
+		if (forceNewSeed || !seedLocked) {
+			currentSeed = randomSeed();
+			copyRequest++;
+			seedCopyStatus.textContent = '';
+		}
 		refreshSeedChip();
 		refreshDistinguisher();
 
@@ -760,19 +767,16 @@ function renderLab(): HTMLElement {
 		refreshSeedChip();
 	});
 	seedCopyBtn.addEventListener('click', async () => {
+		const request = ++copyRequest;
 		const text = formatSeed(currentSeed);
+		seedCopyStatus.textContent = '';
 		try {
 			await navigator.clipboard.writeText(text);
-			const original = seedCopyBtn.querySelector('.seed-button-text');
-			if (original) {
-				const prev = original.textContent;
-				original.textContent = 'Copied';
-				window.setTimeout(() => {
-					if (original) original.textContent = prev;
-				}, 1200);
+			if (request === copyRequest) seedCopyStatus.textContent = `Copied seed ${text}.`;
+		} catch {
+			if (request === copyRequest) {
+				seedCopyStatus.textContent = 'Clipboard unavailable. Select and copy the displayed seed.';
 			}
-		} catch (e) {
-			// Clipboard unavailable; non-fatal.
 		}
 	});
 
