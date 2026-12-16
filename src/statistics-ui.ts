@@ -11,7 +11,7 @@ export function renderStatistics(): HTMLElement {
 		<p>A threshold can raise a false alarm when no difference exists, or miss a real difference.
 		<strong>Predict:</strong> what happens when you test 50 points instead of one? Then run the experiment.</p>
 		<p>Each run draws 2,000 all-null families and 2,000 separate single comparisons.
-		The same settings and seed reproduce the same counts.</p>
+		The same settings and seed repeat the same simulated draws. Use a different seed to compare another batch.</p>
 		<form class="stats-controls">
 			<div class="stats-slider"><label for="stats-effect">Effect size δ/σ</label><input id="stats-effect" type="range" min="0" max="1.5" step="0.05" value="0.35" /><output for="stats-effect" aria-hidden="true"></output></div>
 			<div class="stats-slider"><label for="stats-samples">Samples per group</label><input id="stats-samples" type="range" min="10" max="1000" step="10" value="100" /><output for="stats-samples" aria-hidden="true"></output></div>
@@ -56,6 +56,7 @@ export function renderStatistics(): HTMLElement {
 	const form = section.querySelector('form')!;
 	const predictions = section.querySelector<HTMLElement>('.stats-predictions')!;
 	const observed = section.querySelector<HTMLElement>('.stats-observed')!;
+	let completedRuns = 0;
 	const read = (): TestPlan => ({ effect: Number(effect.value), samples: Number(samples.value), alpha: Number(alpha.value), tests: Number(tests.value), bonferroni: correction.checked });
 	const percent = (n: number) => `${(100 * n).toFixed(n > 0 && n < 0.0001 ? 4 : 2)}%`;
 	// Every predicted event here has a nonzero chance in this finite Gaussian model.
@@ -96,7 +97,8 @@ export function renderStatistics(): HTMLElement {
 		event.preventDefault();
 		if (!seed.reportValidity()) return;
 		const p = read(), r = simulateTestPlan(p, Number(seed.value));
-		observed.textContent = `Simulated with seed ${seed.value}: ${r.falseFamilies}/${r.repetitions} all-null families had at least one false alarm (${percent(r.falseFamilies / r.repetitions)}). Separately, ${r.detections}/${r.repetitions} single comparisons ${p.effect === 0 ? 'raised a false alarm' : 'detected the selected effect'}; ${r.misses}/${r.repetitions} ${p.effect === 0 ? 'raised no alarm' : 'missed it'}. Finite simulated counts fluctuate around the model predictions.`;
+		completedRuns++;
+		observed.textContent = `Simulation run ${completedRuns} complete. Simulated with seed ${seed.value}: ${r.falseFamilies}/${r.repetitions} all-null families had at least one false alarm (${percent(r.falseFamilies / r.repetitions)}). Separately, ${r.detections}/${r.repetitions} single comparisons ${p.effect === 0 ? 'raised a false alarm' : 'detected the selected effect'}; ${r.misses}/${r.repetitions} ${p.effect === 0 ? 'raised no alarm' : 'missed it'}. Counts can vary across seeds.`;
 	});
 	paint();
 	observed.textContent = 'Run the experiment to compare simulated counts with the predictions. Percentages are rounded.';
