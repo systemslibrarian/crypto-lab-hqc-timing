@@ -39,7 +39,7 @@ Regression cases use the timing lab's own seed derivation: seed 174, weight 5, n
 - **Decoder runtime that scales with error weight** — the original 2020 attack exploited exactly this; the BCH decoder finished faster when fewer errors were present, leaking the secret support.
 - **Leaks that survive a constant-time decoder** — the 2022 rejection-sampling attack showed that fixing the decoder is not enough if the re-encryption step still branches on secret data.
 - **Variable-time CPU instructions** — the 2024 "Divide and Surrender" attack used a division instruction whose timing depended on its operands; the fix was manual Barrett reduction. The paper’s DIV-SMT experiment required co-location on the same physical core on the tested vulnerable platform.
-- **Compiler-reintroduced leaks** — in 2026, researchers observed a compiler-induced leak in a particular AVX2 build with a co-located adversary and shared-library access; constant-time source does not guarantee a constant-time binary.
+- **Compiler-reintroduced leaks** — [Dong and Guo (CRYPTO 2026), §§4 and 7](https://doi.org/10.1007/978-3-032-35398-6_8) found secret-dependent control flow in specific Clang 14 and 15 builds of the August 2025 AVX2-optimized HQC decoder. The experiment used a co-located adversary with shared-library access. Later tested compiler versions removed that particular path and still emitted other secret-dependent branches. Recheck the compiled binary for each compiler, optimization configuration, and target you support.
 - **"Fast enough" thinking** — sub-microsecond timing differences are measurable when an attacker can make thousands of queries, so approximate constant time is not constant time.
 
 ## Real-World Usage

@@ -117,6 +117,8 @@ test('statistics copy distinguishes measurement noise and scopes the historical 
 	await expect(page.getByText(/reduces the standard error of the mean/)).toBeVisible();
 	await expect(page.getByText(/Each measurement still has the same noise/)).toBeVisible();
 	await expect(page.getByText(/optimized HQC Round 4 implementation.*evaluated on AMD Zen 2/)).toBeVisible();
+	await expect(page.getByText(/specific Clang 14 and 15 builds of the August 2025 AVX2-optimized HQC.*finding applies to the evaluated builds/)).toBeVisible();
+	await expect(page.getByText(/Later tested compiler versions.*still emitted other secret-dependent branches/)).toBeVisible();
 });
 
 test('statistics sliders keep their accessible names as their values change', async ({ page }) => {

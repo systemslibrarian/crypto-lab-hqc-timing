@@ -44,7 +44,7 @@ export const TIMELINE: TimelineEntry[] = [
 		year: '2026',
 		title: 'Compiler-induced leak',
 		leak: 'Optimizer breaks constant-time',
-		body: 'Dong and Guo observed secret-dependent control flow in evaluated builds of the AVX2 Reed–Muller decoder after compiler optimization. Their experiment used a co-located adversary with access to the shared library. Recheck the compiled binary for each supported build.',
+		body: 'Dong and Guo observed secret-dependent control flow in specific Clang 14 and 15 builds of the August 2025 AVX2-optimized HQC Reed–Muller decoder. Their experiment used a co-located adversary with access to the shared library. This finding applies to the evaluated builds. Later tested compiler versions removed that particular path and still emitted other secret-dependent branches. Recheck the compiled binary for each supported build.',
 		source: {
 			label: 'Dong and Guo, “Breaking Optimized HQC” (CRYPTO 2026)',
 			url: 'https://doi.org/10.1007/978-3-032-35398-6_8',
