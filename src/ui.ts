@@ -293,8 +293,8 @@ function renderLab(): HTMLElement {
         <h2 id="playground-heading" tabindex="-1">Timing Oracle Lab</h2>
         <p class="section-footnote">
           In this model, changing one of 32 positions either <em>removes</em> an error (lower
-          ideal time) or <em>adds</em> one (higher ideal time). Averaging reduces independent
-          noise. The distinguisher predicts classification error under an ideal threshold;
+          ideal time) or <em>adds</em> one (higher ideal time). Averaging independent measurements
+          reduces the standard error of the mean. The distinguisher predicts classification error under an ideal threshold;
           the simulator can still make mistakes.
         </p>
       </div>
@@ -323,7 +323,7 @@ function renderLab(): HTMLElement {
         <span class="how-step-num" aria-hidden="true">2</span>
         <div>
           <h3>Measure</h3>
-          <p>Compare mean decode times. Averaging reduces the typical effect of independent noise.</p>
+          <p>Compare mean decode times. Averaging independent measurements makes the mean less variable. Each measurement still has the same noise.</p>
         </div>
       </li>
       <li class="how-step">

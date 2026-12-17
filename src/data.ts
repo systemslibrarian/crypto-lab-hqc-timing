@@ -34,7 +34,7 @@ export const TIMELINE: TimelineEntry[] = [
 		year: '2024',
 		title: 'Division-instruction timing',
 		leak: 'Variable-time division',
-		body: 'Schröder et al. (“Divide and Surrender”, USENIX) exploited the variable timing of a CPU division instruction used in vector sampling. The reported DIV-SMT experiment used co-location on the same physical core of the tested vulnerable platform. The designers replaced division with manually implemented Barrett reductions.',
+		body: 'Schröder et al. (“Divide and Surrender”, USENIX) studied a variable-time division instruction in vector sampling in the optimized HQC Round 4 implementation. Their DIV-SMT experiment required co-location on the same physical core and was evaluated on AMD Zen 2. The designers replaced division with manually implemented Barrett reductions.',
 		source: {
 			label: 'Schröder et al., “Divide and Surrender” (USENIX 2024)',
 			url: 'https://www.usenix.org/conference/usenixsecurity24/presentation/schr%C3%B6der',

@@ -112,6 +112,13 @@ test('31 correct bits never renders full recovery; 32 does', async ({ page }) =>
 	await expect(page.locator('.recovery-out')).toContainText('Full toy-key recovery: 32/32');
 });
 
+test('statistics copy distinguishes measurement noise and scopes the historical result', async ({ page }) => {
+	await page.goto('./');
+	await expect(page.getByText(/reduces the standard error of the mean/)).toBeVisible();
+	await expect(page.getByText(/Each measurement still has the same noise/)).toBeVisible();
+	await expect(page.getByText(/optimized HQC Round 4 implementation.*evaluated on AMD Zen 2/)).toBeVisible();
+});
+
 test('statistics sliders keep their accessible names as their values change', async ({ page }) => {
 	await page.goto('.#statistical-testing');
 	const section = page.getByRole('region', { name: 'When a timing test gets it wrong' });
