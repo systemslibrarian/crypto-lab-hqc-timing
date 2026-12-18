@@ -12,6 +12,9 @@ async function slider(page: Page, id: string, value: number) {
 test('history and defense distinguish individual reports and supported builds', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('.');
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute(
+    'content', /zero-signal control does not establish that a real implementation is constant-time/,
+  );
   const history = page.getByRole('region', { name: 'Four Leaks, One Scheme' });
   await expect(history).toContainText('different implementations and attack conditions');
   await expect(history).toContainText('Measured BCH decoding time varied with error weight');
