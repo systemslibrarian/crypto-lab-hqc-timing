@@ -1,0 +1,57 @@
+{
+  "source": "src/challenge/support-recovery.ts",
+  "sourceSha256": "4f9afef4bfa2fd43992f56c8dec4c49194884c1cad9219fc64b7218de57dc047",
+  "baselinePassed": true,
+  "expectedMutationCount": 8,
+  "mutations": [
+    {
+      "name": "weight-signal control ignored",
+      "owner": "src/challenge/support-recovery.test.ts",
+      "killed": true,
+      "mutantSha256": "0aa0e6f5d071b14ecef17d21b4c4ab8455b9c6d3e1afd01e4e270f88bd0adabe"
+    },
+    {
+      "name": "selected flip index ignored",
+      "owner": "src/challenge/support-recovery.test.ts",
+      "killed": true,
+      "mutantSha256": "f28dae887dc899f2ebf01615bd6820cc30ac52ae36c4d718a77aa8afd0c20da3"
+    },
+    {
+      "name": "support bit order reversed",
+      "owner": "src/challenge/support-recovery.test.ts",
+      "killed": true,
+      "mutantSha256": "cd43fd639de48da1b10272407d60f90943489c4406e5f0e860333d27786687e9"
+    },
+    {
+      "name": "exact-support check bypassed",
+      "owner": "src/challenge/support-recovery.test.ts",
+      "killed": true,
+      "mutantSha256": "84e443155d1976a61f85178334b36dd411db3eb1b426028a140ea1722fb3761f"
+    },
+    {
+      "name": "full-query-plan check bypassed",
+      "owner": "src/challenge/support-recovery.test.ts",
+      "killed": true,
+      "mutantSha256": "26844f22a01c1decfdcbf031d673aeeef83b437e888015be570cf3c9f118421d"
+    },
+    {
+      "name": "wrong-weight answer accepted",
+      "owner": "src/challenge/support-recovery.test.ts",
+      "killed": true,
+      "mutantSha256": "fa63fb7cd35f4016c59abce3da891b96b185cba5e10b52af3112039449d2ba06"
+    },
+    {
+      "name": "public info budget raised",
+      "owner": "src/challenge/support-recovery.test.ts",
+      "killed": true,
+      "mutantSha256": "384f6095ecd5be511354e0cd618f5bf245e28c76a4c4fc870a87de5ef6f60b5b"
+    },
+    {
+      "name": "per-position sample cap removed",
+      "owner": "src/challenge/support-recovery.test.ts",
+      "killed": true,
+      "mutantSha256": "58911b6f00684d7d985468f60febef3cebcbf020f20d4d5c6e24d9bcccce889b"
+    }
+  ],
+  "allKilled": true
+}

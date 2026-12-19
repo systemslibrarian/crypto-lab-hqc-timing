@@ -23,7 +23,7 @@ class TrialResult:
 
 class Oracle:
     def __init__(self, *, constant_time: bool = False, seed: int | None = None,
-                 support: tuple[int, ...] | None = None) -> None:
+                 support: tuple[int, ...] | None = None, noise: float = NOISE) -> None:
         self._rng = random.Random(seed) if seed is not None else secrets.SystemRandom()
         self._support = tuple(sorted(support if support is not None
                                      else self._rng.sample(range(DIMENSION), WEIGHT)))
@@ -32,6 +32,7 @@ class Oracle:
         ):
             raise ValueError("support must contain four distinct positions from 0 through 15")
         self._constant_time = constant_time
+        self._noise = noise
         self._info_calls = 0
         self._counts = [0] * DIMENSION
 
@@ -40,7 +41,7 @@ class Oracle:
         if self._info_calls > 1:
             raise RuntimeError("call info() only once")
         return {
-            "dimension": DIMENSION, "weight": WEIGHT, "noise_sigma": NOISE,
+            "dimension": DIMENSION, "weight": WEIGHT, "noise_sigma": self._noise,
             "samples_per_bit": SAMPLES_PER_BIT, "query_budget": QUERY_BUDGET,
             "constant_time": self._constant_time, "bit_order": "little-endian",
         }
@@ -53,7 +54,7 @@ class Oracle:
         self._counts[flip_index] += 1
         weight = WEIGHT - 1 if flip_index in self._support else WEIGHT + 1
         ideal = 84 if self._constant_time else 20 + 8 * weight
-        return round(max(0.0, ideal + self._rng.gauss(0.0, NOISE)))
+        return round(max(0.0, ideal + self._rng.gauss(0.0, self._noise)))
 
     def judge(self, answer: object) -> TrialResult:
         if type(answer) is not bytes or len(answer) != 2:

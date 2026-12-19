@@ -1,0 +1,10 @@
+{
+  "dimension": 16,
+  "weight": 4,
+  "support": [1, 4, 9, 13],
+  "bitset_hex": "1222",
+  "measurements": [
+    { "flip_index": 1, "vulnerable_ideal_time": 44, "constant_time_ideal_time": 84 },
+    { "flip_index": 0, "vulnerable_ideal_time": 60, "constant_time_ideal_time": 84 }
+  ]
+}

@@ -1,4 +1,5 @@
 import sys
+import json
 import unittest
 from pathlib import Path
 
@@ -8,6 +9,17 @@ from solutions.mean_sort import recover
 
 
 class KitTests(unittest.TestCase):
+    def test_shared_noiseless_fixture(self):
+        fixture = json.loads((Path(__file__).parents[1] / 'fixtures/support.json').read_text())
+        self.assertEqual(sum(1 << i for i in fixture['support']).to_bytes(2, 'little').hex(),
+                         fixture['bitset_hex'])
+        for mode in (False, True):
+            oracle = Oracle(seed=1, support=tuple(fixture['support']), noise=0,
+                            constant_time=mode)
+            for row in fixture['measurements']:
+                expected = row['constant_time_ideal_time' if mode else 'vulnerable_ideal_time']
+                self.assertEqual(oracle.measure(row['flip_index']), expected)
+
     def test_recovery_and_control(self):
         wins = [0, 0]
         for seed in range(200):

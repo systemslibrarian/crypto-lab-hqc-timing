@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import fixture from '../../python/fixtures/support.json';
+import { decode } from '../engine.ts';
 import {
   DIMENSION, QUERY_BUDGET, SAMPLES_PER_BIT, WEIGHT,
   createSupportRecoveryChallenge,
@@ -25,6 +27,22 @@ async function meanSort(seed: number, constantTime: boolean) {
 }
 
 describe('chosen-flip support recovery game', () => {
+  it('matches the shared noiseless model fixture for both timing classes', () => {
+    const secret = new Uint8Array(fixture.dimension);
+    for (const position of fixture.support) secret[position] = 1;
+    const bits = new Uint8Array(2);
+    for (const position of fixture.support) bits[position >> 3]! |= 1 << (position & 7);
+    expect(Array.from(bits, (byte) => byte.toString(16).padStart(2, '0')).join('')).toBe(fixture.bitset_hex);
+    for (const row of fixture.measurements) {
+      const injected = new Uint8Array(fixture.dimension);
+      injected[row.flip_index] = 1;
+      expect(decode(secret, injected, { n: fixture.dimension, noise: 0, constantTime: false }).time)
+        .toBe(row.vulnerable_ideal_time);
+      expect(decode(secret, injected, { n: fixture.dimension, noise: 0, constantTime: true }).time)
+        .toBe(row.constant_time_ideal_time);
+    }
+  });
+
   it('recovers exact support in fresh vulnerable trials and stays near baseline under the control', async () => {
     const wins = [0, 0];
     for (let seed = 1; seed <= 200; seed++) {
@@ -50,5 +68,14 @@ describe('chosen-flip support recovery game', () => {
     const result = await partial.finish(partial.parseResult(new Uint8Array([15, 0])));
     expect(result.won).toBe(false);
     expect(result.record).toMatchObject({ complete_measurement_plan: false });
+
+    const repeatedInfo = createSupportRecoveryChallenge({ seed: 13 });
+    await repeatedInfo.oracles.info(undefined);
+    await expect(repeatedInfo.oracles.info(undefined)).rejects.toThrow('at most 1');
+
+    const repeatedPosition = createSupportRecoveryChallenge({ seed: 17 });
+    await repeatedPosition.oracles.info(undefined);
+    for (let i = 0; i < SAMPLES_PER_BIT; i++) await repeatedPosition.oracles.measure(0);
+    await expect(repeatedPosition.oracles.measure(0)).rejects.toThrow('already has');
   });
 });
