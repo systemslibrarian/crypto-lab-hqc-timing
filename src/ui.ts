@@ -935,7 +935,6 @@ export function mountApp(root: HTMLDivElement): void {
 	reading.id = 'lecture-reading';
 	reading.setAttribute('aria-label', 'Further reading');
 	reading.innerHTML = readingSectionMarkup();
-	main.append(reading);
-	shell.append(main, renderFooter());
+	shell.append(main, reading, renderFooter());
 	root.appendChild(shell);
 }

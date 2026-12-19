@@ -9,6 +9,7 @@ test('Python Challenge recovers support and the constant-time control stays at c
   await page.goto('./#challenge');
   await expect(page.locator('#challenge h2').first()).toHaveText('Challenge');
   await expect(page.locator('#lecture-reading h2')).toHaveText('Further reading');
+  await expect(page.locator('main #lecture-reading')).toHaveCount(0);
   await expect(page.locator('#lecture-reading li')).toHaveCount(5);
   await expect(page.locator('#lecture-reading a[href="https://doi.org/10.3934/amc.2020126"]')).toBeVisible();
   await expect(page.locator('#student-python-kit a')).toHaveAttribute('href', 'hqc-timing-python-kit.zip');
