@@ -10,27 +10,27 @@ export const READING_DATA = {
     decoder: {
       doi: '10.3934/amc.2020126',
       cite: 'Wafo-Tapa et al., “A practicable timing attack against HQC and its countermeasure,” Advances in Mathematics of Communications (2020)',
-      short: 'Wafo-Tapa et al. (2020)', library: 'CL9637', checkedUtc: '2026-12-18',
+      short: 'Wafo-Tapa et al. (2020)', library: 'CL9637', checkedUtc: '2026-12-14',
     },
     rejection: {
       doi: '10.46586/tches.v2022.i3.223-263',
       cite: 'Guo et al., “Don’t Reject This: Key-Recovery Timing Attacks Due to Rejection-Sampling in HQC and BIKE,” TCHES 2022',
-      short: 'Guo et al. (2022)', library: 'CL1894', checkedUtc: '2026-12-18',
+      short: 'Guo et al. (2022)', library: 'CL1894', checkedUtc: '2026-12-14',
     },
     division: {
       url: 'https://www.usenix.org/conference/usenixsecurity24/presentation/schr%C3%B6der',
       cite: 'Schröder et al., “Divide and Surrender: Exploiting Variable Division Instruction Timing in HQC Key Recovery,” USENIX Security 2024',
-      short: 'Schröder et al. (2024)', library: 'CL1670', checkedUtc: '2026-12-18',
+      short: 'Schröder et al. (2024)', library: 'CL1670', checkedUtc: '2026-12-14',
     },
     compiler: {
       doi: '10.1007/978-3-032-35398-6_8',
       cite: 'Dong and Guo, “Breaking Optimized HQC,” CRYPTO 2026',
-      short: 'Dong and Guo (2026)', library: 'CL1863', checkedUtc: '2026-12-18',
+      short: 'Dong and Guo (2026)', library: 'CL1863', checkedUtc: '2026-12-14',
     },
     power: {
       url: 'https://eprint.iacr.org/2013/298',
       cite: 'Mather, Oswald, Bandenburg and Wójcik, “Does My Device Leak Information? An a priori Statistical Power Analysis of Leakage Detection Tests,” IACR ePrint 2013/298',
-      short: 'Mather et al. (2013)', library: 'CL474', checkedUtc: '2026-12-18',
+      short: 'Mather et al. (2013)', library: 'CL474', checkedUtc: '2026-12-14',
     },
   },
   exhibits: {
