@@ -1150,3 +1150,13 @@
 .stats-section details { margin-top: 1rem; }
 .stats-section summary { cursor: pointer; min-height: 44px; }
 .stats-section :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+/* A direct path from the introduction to the student-written experiment. */
+.challenge-callout {
+  margin: 1rem 0 1.5rem;
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--accent, #35d6bb);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent, #35d6bb) 9%, transparent);
+}
+.challenge-callout a { color: inherit; font-weight: 700; text-decoration: none; }
+.challenge-callout a:hover { text-decoration: underline; }

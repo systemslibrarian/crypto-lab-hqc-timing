@@ -16,6 +16,8 @@ import {
 	type AttackResult,
 } from './engine.ts';
 import { TIMELINE, DEFENSES, FACTS, PRESETS, CONTROL_RANGES, type Preset } from './data.ts';
+import { mountHqcChallenge } from './student-challenge.ts';
+import { readingSectionMarkup } from './reading.ts';
 
 function el<K extends keyof HTMLElementTagNameMap>(
 	tag: K,
@@ -88,6 +90,12 @@ function renderHero(): HTMLElement {
     </aside>
   `;
 	return hero;
+}
+
+function renderChallengeCallout(): HTMLElement {
+	const callout = el('div', 'challenge-callout');
+	callout.innerHTML = '<a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a>';
+	return callout;
 }
 
 // --- the distinguisher: the statistics behind the attack ------------------
@@ -917,7 +925,17 @@ export function mountApp(root: HTMLDivElement): void {
 	// a sibling of <main> so its contentinfo landmark remains top level.
 	const main = el('main', 'page-main');
 	main.id = 'main-content';
-	main.append(renderHero(), renderLab(), renderStatistics(), renderTimeline(), renderDefenses());
+	main.append(renderHero(), renderChallengeCallout(), renderLab(), renderStatistics(), renderTimeline(), renderDefenses());
+	const challenge = el('section', 'lab-section');
+	challenge.id = 'challenge';
+	challenge.setAttribute('aria-label', 'Challenge');
+	main.append(challenge);
+	mountHqcChallenge(challenge);
+	const reading = el('section', 'lab-section');
+	reading.id = 'lecture-reading';
+	reading.setAttribute('aria-label', 'Further reading');
+	reading.innerHTML = readingSectionMarkup();
+	main.append(reading);
 	shell.append(main, renderFooter());
 	root.appendChild(shell);
 }
