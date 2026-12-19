@@ -24,6 +24,8 @@ export function renderStatistics(): HTMLElement {
 		<p>Two equally sized groups have independent normal observations and a <strong>known common σ</strong>.
 		Effect size is the mean difference δ divided by σ. The two-sided test uses
 		<code>Z = (mean₁ − mean₂) / (σ√(2/n))</code>. These assumptions define this separate teaching model.</p>
+		<p id="stats-plan-scope">Choose the significance level, sample size and comparisons before inspecting results.
+		The predictions below apply to that fixed plan. Repeated peeking or stopping early needs a separate sequential-testing analysis.</p>
 		<div class="stats-predictions" aria-live="polite" aria-atomic="true"></div>
 		<p class="stats-observed" role="status" aria-atomic="true">Run the experiment to compare simulated counts with the predictions.</p>
 		<p><strong>Explain:</strong> with more than one planned test, why does dividing α by the number of tests
@@ -39,8 +41,7 @@ export function renderStatistics(): HTMLElement {
 			where a denotes the per-test significance level shown above. Real trace points may be dependent.
 			Bonferroni uses α/m per test and bounds the familywise false-alarm probability by α even under
 			dependence, provided the individual tests are valid. The uncorrected choice applies α to every test.</p>
-			<p>These are preplanned, fixed-sample tests. Looking repeatedly and stopping at a favorable result
-			needs a separate sequential-testing analysis. The exercise does not implement FDR control, Welch's t-test,
+			<p>The exercise does not implement FDR control, Welch's t-test,
 			mutual-information tests or a hardware assessment. Its predictions do not calibrate the timing attack's
 			clipped-noise model above. Non-detection does not prove security; a detected difference does not establish key recovery.</p>
 			<p>Reading: Mather, Oswald, Bandenburg and Wójcik, <a href="https://doi.org/10.1007/978-3-642-42033-7_25">Does My Device Leak Information? An a priori Statistical Power Analysis of Leakage Detection Tests</a> (2013), §§3.1–3.2.
