@@ -59,7 +59,7 @@ function renderHero(): HTMLElement {
       </div>
       <aside class="cl-hero-why" aria-label="Why it matters">
         <span class="cl-hero-why-label">WHY IT MATTERS</span>
-        <p class="cl-hero-why-text">Quantum computers exist today. HQC aims to protect key exchange even if future machines can compromise deployed RSA keys. An implementation can still leak through timing on an ordinary computer. A 2020 study demonstrated this in the historical HQC-128-1 implementation.</p>
+        <p class="cl-hero-why-text">Quantum computers exist today. Fault tolerance controls errors. Q-Day here also requires enough capacity and speed to compromise a real key exchange. HQC aims to protect key exchange even then. An implementation can still leak through timing on an ordinary computer. A 2020 study demonstrated this in the historical HQC-128-1 implementation.</p>
       </aside>
     </header>
     <details class="why-details">
