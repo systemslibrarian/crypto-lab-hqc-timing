@@ -59,7 +59,7 @@ function renderHero(): HTMLElement {
       </div>
       <aside class="cl-hero-why" aria-label="Why it matters">
         <span class="cl-hero-why-label">WHY IT MATTERS</span>
-        <p class="cl-hero-why-text">Even when a scheme’s mathematics holds up, its implementation can leak through timing. A 2020 study demonstrated this in the historical HQC-128-1 implementation.</p>
+        <p class="cl-hero-why-text">Quantum computers exist today. HQC aims to protect key exchange even if future machines can compromise deployed RSA keys. An implementation can still leak through timing on an ordinary computer. A 2020 study demonstrated this in the historical HQC-128-1 implementation.</p>
       </aside>
     </header>
     <details class="why-details">
