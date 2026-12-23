@@ -43,7 +43,7 @@ The worked Python program averages each position's 16 samples and selects the fo
 Run only your own or trusted Python files. The native runner executes the selected file with your
 local account’s permissions, including access to files and the network available to that account.
 
-The Further reading section maps five checked sources to the timing model, statistical exercise, distinct real implementation leaks and Challenge. The 2020 study's reported historical HQC-128-1 result used 5,441 decoding requests and about 93% success in its studied setup; these figures are not the browser game's query count or success estimate.
+The Further reading section starts with the original HQC paper and a SAC 2019 timing attack on its BCH decoder, then maps checked sources to the timing model, statistical exercise, distinct real implementation leaks and Challenge. The 2020 study's reported historical HQC-128-1 result used 5,441 decoding requests and about 93% success in its studied setup; these figures are not the browser game's query count or success estimate.
 
 ## What Can Go Wrong
 
@@ -70,13 +70,35 @@ npm install
 npm run dev
 ```
 
+## Further reading
+
+<!-- BEGIN GENERATED FURTHER READING -->
+
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **Original HQC paper.** Aguilar Melchor, Blazy, Deneuville, Gaborit and Zémor, “Efficient Encryption From Random Quasi-Cyclic Codes,” IEEE Transactions on Information Theory 64(5) (2018). [doi:10.1109/tit.2018.2804444](https://doi.org/10.1109/tit.2018.2804444). The paper that introduced HQC: encryption based on decoding random quasi-cyclic codes in the Hamming metric, with an IND-CPA security proof and an analysis of decryption failures. It describes the scheme whose implementations the timing leaks on this page target.
+- **Timing attack on HQC’s BCH decoder.** Paiva and Terada, “A Timing Attack on the HQC Encryption Scheme,” Selected Areas in Cryptography – SAC 2019, Springer LNCS (2020). [doi:10.1007/978-3-030-38471-5_22](https://doi.org/10.1007/978-3-030-38471-5_22). A SAC 2019 timing attack on HQC aimed at the decryption time of its BCH decoder. Read it beside the 2020 study: both concern the decoder timing that the weight-dependent timing model abstracts.
+- **Weight-dependent timing model, Challenge.** Wafo-Tapa et al., “A practicable timing attack against HQC and its countermeasure,” Advances in Mathematics of Communications (2020). [doi:10.3934/amc.2020126](https://doi.org/10.3934/amc.2020126). Weight-dependent timing model: Documents the historical BCH decoder timing signal; this lab models the weight relationship with synthetic times. Challenge: Motivates the chosen-bit-flip, weight-dependent timing recovery game; the game is an abstract model, not an HQC implementation.
+- **Leakage testing and power, Challenge.** Mather, Oswald, Bandenburg and Wójcik, “Does My Device Leak Information? An a priori Statistical Power Analysis of Leakage Detection Tests,” IACR ePrint 2013/298. [Official source (no DOI)](https://eprint.iacr.org/2013/298). Leakage testing and power: Frames false alarms, missed detections and planned statistical power in leakage testing. Challenge: Supports reporting sampled success with uncertainty and a separate constant-time control.
+- **Distinct implementation leaks.** Guo et al., “Don’t Reject This: Key-Recovery Timing Attacks Due to Rejection-Sampling in HQC and BIKE,” TCHES 2022. [doi:10.46586/tches.v2022.i3.223-263](https://doi.org/10.46586/tches.v2022.i3.223-263). Distinct implementation leaks: Shows a distinct rejection-sampling leak after decoder hardening.
+- **Distinct implementation leaks.** Schröder et al., “Divide and Surrender: Exploiting Variable Division Instruction Timing in HQC Key Recovery,” USENIX Security 2024. [Official source (no DOI)](https://www.usenix.org/conference/usenixsecurity24/presentation/schr%C3%B6der). Distinct implementation leaks: Shows the variable-division instruction leak in a specific optimized implementation.
+- **Distinct implementation leaks.** Dong and Guo, “Breaking Optimized HQC,” CRYPTO 2026. [doi:10.1007/978-3-032-35398-6_8](https://doi.org/10.1007/978-3-032-35398-6_8). Distinct implementation leaks: Shows why compiler output and target build matter for timing review.
+
+<!-- END GENERATED FURTHER READING -->
+
 ## Related Demos
 
-- [crypto-lab-hqc-timing-break](https://systemslibrarian.github.io/crypto-lab-hqc-timing-break/) — the cache-timing Reed-Muller soft-ISD follow-on attack on HQC.
-- [crypto-lab-hqc-vault](https://systemslibrarian.github.io/crypto-lab-hqc-vault/) — the HQC KEM itself (Reed-Muller / Reed-Solomon) without the side-channel framing.
-- [crypto-lab-kyberslash](https://systemslibrarian.github.io/crypto-lab-kyberslash/) — the analogous division-timing attack on lattice-based ML-KEM.
-- [crypto-lab-syndrome-drain](https://systemslibrarian.github.io/crypto-lab-syndrome-drain/) — DOOM-style decoding attacks across BIKE/HQC/McEliece.
-- [crypto-lab-timing-oracle](https://systemslibrarian.github.io/crypto-lab-timing-oracle/) — the general timing-attack pattern on HMAC/RSA/cache.
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [HQC Timing Break](https://systemslibrarian.github.io/crypto-lab-hqc-timing-break/)
+- [HQC Vault](https://systemslibrarian.github.io/crypto-lab-hqc-vault/)
+- [KyberSlash](https://systemslibrarian.github.io/crypto-lab-kyberslash/)
+- [Syndrome Drain](https://systemslibrarian.github.io/crypto-lab-syndrome-drain/)
+- [Timing Oracle](https://systemslibrarian.github.io/crypto-lab-timing-oracle/)
+
+<!-- END GENERATED RELATED DEMOS -->
+
+The page and these two lists share `src/reading.json` and `src/related.json`. Run `npm run reading:write` after editing either; the build runs `npm run reading:check` first. [The verification record](docs/doi-verification.json) holds the bibliographic metadata of each DOI.
 
 ## Tech
 

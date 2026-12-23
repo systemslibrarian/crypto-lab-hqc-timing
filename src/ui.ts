@@ -17,7 +17,6 @@ import {
 } from './engine.ts';
 import { TIMELINE, DEFENSES, FACTS, PRESETS, CONTROL_RANGES, type Preset } from './data.ts';
 import { mountHqcChallenge } from './student-challenge.ts';
-import { readingSectionMarkup } from './reading.ts';
 
 function el<K extends keyof HTMLElementTagNameMap>(
 	tag: K,
@@ -900,18 +899,6 @@ function renderFooter(): HTMLElement {
       <span aria-hidden="true">·</span>
       <a href="https://github.com/systemslibrarian?tab=repositories&q=crypto-lab" rel="noopener">More crypto-lab demos</a>
     </p>
-    <p class="footer-links">
-      Related demos:
-      <a href="https://systemslibrarian.github.io/crypto-lab-hqc-timing-break/" rel="noopener">crypto-lab-hqc-timing-break</a>
-      <span aria-hidden="true">·</span>
-      <a href="https://systemslibrarian.github.io/crypto-lab-hqc-vault/" rel="noopener">crypto-lab-hqc-vault</a>
-      <span aria-hidden="true">·</span>
-      <a href="https://systemslibrarian.github.io/crypto-lab-kyberslash/" rel="noopener">crypto-lab-kyberslash</a>
-      <span aria-hidden="true">·</span>
-      <a href="https://systemslibrarian.github.io/crypto-lab-syndrome-drain/" rel="noopener">crypto-lab-syndrome-drain</a>
-      <span aria-hidden="true">·</span>
-      <a href="https://systemslibrarian.github.io/crypto-lab-timing-oracle/" rel="noopener">crypto-lab-timing-oracle</a>
-    </p>
     <p class="scripture">“So whether you eat or drink or whatever you do, do it all for the glory of God.” — 1 Corinthians 10:31</p>
   `;
 	return footer;
@@ -931,10 +918,8 @@ export function mountApp(root: HTMLDivElement): void {
 	challenge.setAttribute('aria-label', 'Challenge');
 	main.append(challenge);
 	mountHqcChallenge(challenge);
-	const reading = el('section', 'lab-section');
-	reading.id = 'lecture-reading';
-	reading.setAttribute('aria-label', 'Further reading');
-	reading.innerHTML = readingSectionMarkup();
-	shell.append(main, reading, renderFooter());
+	// Further reading and Related demos are written into index.html from src/reading.json
+	// and src/related.json by scripts/reading-sync.mjs.
+	shell.append(main, renderFooter());
 	root.appendChild(shell);
 }

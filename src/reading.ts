@@ -1,69 +1,70 @@
 import {
-  renderReadingSection,
   withReadingNotes,
   type ReadingData,
+  type ReadingPaper,
   type StudentExerciseCard,
 } from 'crypto-lab-hidden-bit/experiments';
+import readingList from './reading.json';
 
-export const READING_DATA = {
-  papers: {
-    decoder: {
-      doi: '10.3934/amc.2020126',
-      cite: 'Wafo-Tapa et al., “A practicable timing attack against HQC and its countermeasure,” Advances in Mathematics of Communications (2020)',
-      short: 'Wafo-Tapa et al. (2020)', library: 'CL9637', checkedUtc: '2026-12-14',
-    },
-    rejection: {
-      doi: '10.46586/tches.v2022.i3.223-263',
-      cite: 'Guo et al., “Don’t Reject This: Key-Recovery Timing Attacks Due to Rejection-Sampling in HQC and BIKE,” TCHES 2022',
-      short: 'Guo et al. (2022)', library: 'CL1894', checkedUtc: '2026-12-14',
-    },
-    division: {
-      url: 'https://www.usenix.org/conference/usenixsecurity24/presentation/schr%C3%B6der',
-      cite: 'Schröder et al., “Divide and Surrender: Exploiting Variable Division Instruction Timing in HQC Key Recovery,” USENIX Security 2024',
-      short: 'Schröder et al. (2024)', library: 'CL1670', checkedUtc: '2026-12-14',
-    },
-    compiler: {
-      doi: '10.1007/978-3-032-35398-6_8',
-      cite: 'Dong and Guo, “Breaking Optimized HQC,” CRYPTO 2026',
-      short: 'Dong and Guo (2026)', library: 'CL1863', checkedUtc: '2026-12-14',
-    },
-    power: {
-      url: 'https://eprint.iacr.org/2013/298',
-      cite: 'Mather, Oswald, Bandenburg and Wójcik, “Does My Device Leak Information? An a priori Statistical Power Analysis of Leakage Detection Tests,” IACR ePrint 2013/298',
-      short: 'Mather et al. (2013)', library: 'CL474', checkedUtc: '2026-12-14',
-    },
-  },
-  exhibits: {
-    'timing-model': [
-      { paper: 'decoder', why: 'Documents the historical BCH decoder timing signal; this lab models the weight relationship with synthetic times.' },
-    ],
-    'evidence-lab': [
-      { paper: 'power', why: 'Frames false alarms, missed detections and planned statistical power in leakage testing.' },
-    ],
-    'attack-history': [
-      { paper: 'rejection', why: 'Shows a distinct rejection-sampling leak after decoder hardening.' },
-      { paper: 'division', why: 'Shows the variable-division instruction leak in a specific optimized implementation.' },
-      { paper: 'compiler', why: 'Shows why compiler output and target build matter for timing review.' },
-    ],
-    challenge: [
-      { paper: 'decoder', why: 'Motivates the chosen-bit-flip, weight-dependent timing recovery game; the game is an abstract model, not an HQC implementation.' },
-      { paper: 'power', why: 'Supports reporting sampled success with uncertainty and a separate constant-time control.' },
-    ],
-  },
-  labels: {
-    'timing-model': 'Weight-dependent timing model',
-    'evidence-lab': 'Leakage testing and power',
-    'attack-history': 'Distinct implementation leaks',
-    challenge: 'Challenge',
-  },
-} as const satisfies ReadingData;
-
-export function withReading(card: Omit<StudentExerciseCard, 'notes' | 'links'>): StudentExerciseCard {
-  return withReadingNotes(READING_DATA, 'challenge', card);
+/** One record of src/reading.json, the page's Further reading list. That list is written into
+ * index.html and README.md by scripts/reading-sync.mjs (npm run reading:write). */
+export interface ReadingRecord {
+  readonly label: string;
+  readonly citation: string;
+  readonly doi: string | null;
+  readonly catalogId: string | null;
+  readonly checkedUtc: string;
+  readonly officialSource?: string;
+  readonly linkLabel?: string;
+  readonly noDoiReason?: string;
+  readonly note: string;
 }
 
-export function readingSectionMarkup(): string {
-  return renderReadingSection(READING_DATA, {
-    exhibitOrder: ['timing-model', 'evidence-lab', 'attack-history', 'challenge'],
-  });
+export const READING_LIST: readonly ReadingRecord[] = readingList;
+
+const DECODER = '10.3934/amc.2020126';
+const LEAKAGE_TESTING = 'https://eprint.iacr.org/2013/298';
+
+/** The Challenge card also cites two Further reading entries from inside its own panel,
+ * under the short names its links show. */
+const SHORT_NAMES: Readonly<Record<string, string>> = {
+  [DECODER]: 'Wafo-Tapa et al. (2020)',
+  [LEAKAGE_TESTING]: 'Mather et al. (2013)',
+};
+
+/** What the Challenge takes from each source; the same sentences close those entries' notes. */
+export const CHALLENGE_NOTES = [
+  { paper: DECODER, why: 'Motivates the chosen-bit-flip, weight-dependent timing recovery game; the game is an abstract model, not an HQC implementation.' },
+  { paper: LEAKAGE_TESTING, why: 'Supports reporting sampled success with uncertainty and a separate constant-time control.' },
+] as const;
+
+const keyOf = (record: ReadingRecord): string => record.doi ?? record.officialSource ?? '';
+
+export function recordFor(key: string): ReadingRecord {
+  const record = READING_LIST.find((entry) => keyOf(entry) === key);
+  if (!record) throw new Error(`The Challenge cites ${key}, which is not in src/reading.json.`);
+  return record;
+}
+
+function paperFromList(key: string): ReadingPaper {
+  const record = recordFor(key);
+  const short = SHORT_NAMES[key];
+  if (!short) throw new Error(`No short name for ${key}.`);
+  return {
+    ...(record.doi ? { doi: record.doi } : { url: record.officialSource }),
+    cite: record.citation.replace(/\.$/, ''),
+    short,
+    library: record.catalogId ?? key,
+    checkedUtc: record.checkedUtc,
+  };
+}
+
+const CHALLENGE_READING: ReadingData = {
+  papers: Object.fromEntries(Object.keys(SHORT_NAMES).map((key) => [key, paperFromList(key)])),
+  exhibits: { challenge: CHALLENGE_NOTES },
+  labels: { challenge: 'Challenge' },
+};
+
+export function withReading(card: Omit<StudentExerciseCard, 'notes' | 'links'>): StudentExerciseCard {
+  return withReadingNotes(CHALLENGE_READING, 'challenge', card);
 }

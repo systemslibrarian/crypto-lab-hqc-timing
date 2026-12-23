@@ -5,8 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "npm run reading:check && tsc && vite build",
     "preview": "vite preview",
+    "reading:write": "node scripts/reading-sync.mjs write",
+    "reading:check": "node scripts/reading-sync.mjs check",
     "test": "vitest run && npm run test:python && npm run test:challenge-mutations",
     "test:python": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s python/tests -v",
     "test:challenge-mutations": "node scripts/check-challenge-mutations.mjs",

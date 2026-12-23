@@ -555,3 +555,12 @@ a:hover { text-decoration-thickness: 2px; }
   .theme-toggle, .control-bar, .action-button { display: none !important; }
   .hero-panel, .lab-section, .panel-card { box-shadow: none; border: 1px solid #ccc; background: #fff; }
 }
+
+/* Further reading and Related demos, written into index.html from src/reading.json and
+   src/related.json by scripts/reading-sync.mjs; they share the column of the lab above. */
+#further-reading,
+.related-demos {
+  box-sizing: border-box;
+  width: min(1180px, calc(100% - 24px));
+  margin: 0 auto 1.5rem;
+}

@@ -1,0 +1,64 @@
+[
+  {
+    "label": "Original HQC paper",
+    "citation": "Aguilar Melchor, Blazy, Deneuville, Gaborit and Zémor, “Efficient Encryption From Random Quasi-Cyclic Codes,” IEEE Transactions on Information Theory 64(5) (2018).",
+    "doi": "10.1109/tit.2018.2804444",
+    "catalogId": "EP2016-1194",
+    "checkedUtc": "2026-12-23",
+    "note": "The paper that introduced HQC: encryption based on decoding random quasi-cyclic codes in the Hamming metric, with an IND-CPA security proof and an analysis of decryption failures. It describes the scheme whose implementations the timing leaks on this page target."
+  },
+  {
+    "label": "Timing attack on HQC’s BCH decoder",
+    "citation": "Paiva and Terada, “A Timing Attack on the HQC Encryption Scheme,” Selected Areas in Cryptography – SAC 2019, Springer LNCS (2020).",
+    "doi": "10.1007/978-3-030-38471-5_22",
+    "catalogId": "CL28261",
+    "checkedUtc": "2026-12-23",
+    "note": "A SAC 2019 timing attack on HQC aimed at the decryption time of its BCH decoder. Read it beside the 2020 study: both concern the decoder timing that the weight-dependent timing model abstracts."
+  },
+  {
+    "label": "Weight-dependent timing model, Challenge",
+    "citation": "Wafo-Tapa et al., “A practicable timing attack against HQC and its countermeasure,” Advances in Mathematics of Communications (2020).",
+    "doi": "10.3934/amc.2020126",
+    "catalogId": "CL9637",
+    "checkedUtc": "2026-12-14",
+    "note": "Weight-dependent timing model: Documents the historical BCH decoder timing signal; this lab models the weight relationship with synthetic times. Challenge: Motivates the chosen-bit-flip, weight-dependent timing recovery game; the game is an abstract model, not an HQC implementation."
+  },
+  {
+    "label": "Leakage testing and power, Challenge",
+    "citation": "Mather, Oswald, Bandenburg and Wójcik, “Does My Device Leak Information? An a priori Statistical Power Analysis of Leakage Detection Tests,” IACR ePrint 2013/298.",
+    "doi": null,
+    "officialSource": "https://eprint.iacr.org/2013/298",
+    "linkLabel": "Official source (no DOI)",
+    "noDoiReason": "The lab cites the IACR ePrint version, which has no DOI. The ASIACRYPT 2013 version is doi:10.1007/978-3-642-42033-7_25, linked from the README’s statistical testing exercise.",
+    "catalogId": "CL474",
+    "checkedUtc": "2026-12-14",
+    "note": "Leakage testing and power: Frames false alarms, missed detections and planned statistical power in leakage testing. Challenge: Supports reporting sampled success with uncertainty and a separate constant-time control."
+  },
+  {
+    "label": "Distinct implementation leaks",
+    "citation": "Guo et al., “Don’t Reject This: Key-Recovery Timing Attacks Due to Rejection-Sampling in HQC and BIKE,” TCHES 2022.",
+    "doi": "10.46586/tches.v2022.i3.223-263",
+    "catalogId": "CL1894",
+    "checkedUtc": "2026-12-14",
+    "note": "Distinct implementation leaks: Shows a distinct rejection-sampling leak after decoder hardening."
+  },
+  {
+    "label": "Distinct implementation leaks",
+    "citation": "Schröder et al., “Divide and Surrender: Exploiting Variable Division Instruction Timing in HQC Key Recovery,” USENIX Security 2024.",
+    "doi": null,
+    "officialSource": "https://www.usenix.org/conference/usenixsecurity24/presentation/schr%C3%B6der",
+    "linkLabel": "Official source (no DOI)",
+    "noDoiReason": "USENIX Security papers have no DOI; the official USENIX presentation page is linked.",
+    "catalogId": "CL1670",
+    "checkedUtc": "2026-12-14",
+    "note": "Distinct implementation leaks: Shows the variable-division instruction leak in a specific optimized implementation."
+  },
+  {
+    "label": "Distinct implementation leaks",
+    "citation": "Dong and Guo, “Breaking Optimized HQC,” CRYPTO 2026.",
+    "doi": "10.1007/978-3-032-35398-6_8",
+    "catalogId": "CL1863",
+    "checkedUtc": "2026-12-14",
+    "note": "Distinct implementation leaks: Shows why compiler output and target build matter for timing review."
+  }
+]

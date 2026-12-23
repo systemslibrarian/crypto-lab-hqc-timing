@@ -8,10 +8,10 @@ test('Python Challenge recovers support and the constant-time control stays at c
   test.setTimeout(180_000);
   await page.goto('./#challenge');
   await expect(page.locator('#challenge h2').first()).toHaveText('Challenge');
-  await expect(page.locator('#lecture-reading h2')).toHaveText('Further reading');
-  await expect(page.locator('main #lecture-reading')).toHaveCount(0);
-  await expect(page.locator('#lecture-reading li')).toHaveCount(5);
-  await expect(page.locator('#lecture-reading a[href="https://doi.org/10.3934/amc.2020126"]')).toBeVisible();
+  await expect(page.locator('#further-reading h2')).toHaveText('Further reading');
+  await expect(page.locator('main #further-reading')).toHaveCount(0);
+  await expect(page.locator('#further-reading li')).toHaveCount(7);
+  await expect(page.locator('#further-reading a[href="https://doi.org/10.3934/amc.2020126"]')).toBeVisible();
   await expect(page.locator('#student-python-kit a')).toHaveAttribute('href', 'hqc-timing-python-kit.zip');
   await page.locator('#student-code').fill(SOLUTION);
   await page.locator('#student-trials').fill('10');
@@ -26,7 +26,7 @@ test('Python Challenge recovers support and the constant-time control stays at c
   await page.locator('#student-run').click();
   await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete', { timeout: 150_000 });
   expect(Number(await page.locator('#student-wins').textContent())).toBeLessThanOrEqual(1);
-  const audit = await new AxeBuilder({ page }).include('#challenge').include('#lecture-reading').analyze();
+  const audit = await new AxeBuilder({ page }).include('#challenge').include('#further-reading').analyze();
   expect(audit.violations).toEqual([]);
 });
 

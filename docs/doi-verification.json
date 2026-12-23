@@ -1,0 +1,128 @@
+{
+  "checkedUtc": "2026-12-23",
+  "scope": "Bibliographic DOI, title, year and author checks for the Further reading of this lab (src/reading.json), made against OpenAlex and the Master Catalog. No change to the timing model, the Challenge or existing research claims.",
+  "records": [
+    {
+      "doi": "10.1109/tit.2018.2804444",
+      "title": "Efficient Encryption From Random Quasi-Cyclic Codes",
+      "authors": [
+        "Carlos Aguilar Melchor",
+        "Olivier Blazy",
+        "Jean-Christophe Deneuville",
+        "Philippe Gaborit",
+        "Gilles Zémor"
+      ],
+      "year": 2018,
+      "venue": "IEEE Transactions on Information Theory",
+      "volume": "64",
+      "issue": "5",
+      "pages": "3927-3943",
+      "catalogId": "EP2016-1194",
+      "citation": "Aguilar Melchor, Blazy, Deneuville, Gaborit and Zémor, “Efficient Encryption From Random Quasi-Cyclic Codes,” IEEE Transactions on Information Theory 64(5) (2018).",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/tit.2018.2804444",
+      "editionNote": "Catalog EP2016-1194 carries the 2016 ePrint year (2016/1194) and this DOI; the reading cites the 2018 journal article. Title and first author (catalog: Carlos Aguilar) match the catalog row."
+    },
+    {
+      "doi": "10.1007/978-3-030-38471-5_22",
+      "title": "A Timing Attack on the HQC Encryption Scheme",
+      "authors": [
+        "Thales Bandiera Paiva",
+        "Routo Terada"
+      ],
+      "year": 2020,
+      "venue": "Selected Areas in Cryptography – SAC 2019 (Lecture Notes in Computer Science)",
+      "pages": "551-573",
+      "catalogId": "CL28261",
+      "citation": "Paiva and Terada, “A Timing Attack on the HQC Encryption Scheme,” Selected Areas in Cryptography – SAC 2019, Springer LNCS (2020).",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-030-38471-5_22",
+      "editionNote": "OpenAlex has no abstract for this paper; the note keeps to its title and its keywords (BCH decoder, decryption time). Title, year 2020 and first author match the catalog row."
+    },
+    {
+      "doi": "10.3934/amc.2020126",
+      "title": "A practicable timing attack against HQC and its countermeasure",
+      "authors": [
+        "Guillaume Wafo-Tapa",
+        "Slim Bettaieb",
+        "Loïc Bidoux",
+        "Philippe Gaborit",
+        "Etienne Marcatel"
+      ],
+      "year": 2020,
+      "venue": "Advances in Mathematics of Communications",
+      "volume": "16",
+      "issue": "3",
+      "pages": "621-642",
+      "catalogId": "CL9637",
+      "citation": "Wafo-Tapa et al., “A practicable timing attack against HQC and its countermeasure,” Advances in Mathematics of Communications (2020).",
+      "checkedUtc": "2026-12-14",
+      "metadataSource": "https://api.openalex.org/works/doi:10.3934/amc.2020126",
+      "editionNote": "Catalog CL9637 carries the 2019 ePrint year and this DOI. OpenAlex gives publication year 2020 (online 2020-12-18). Re-checked against OpenAlex on 2026-12-23."
+    },
+    {
+      "doi": "10.46586/tches.v2022.i3.223-263",
+      "title": "Don’t Reject This: Key-Recovery Timing Attacks Due to Rejection-Sampling in HQC and BIKE",
+      "authors": [
+        "Qian Guo",
+        "Clemens Hlauschek",
+        "Thomas Johansson",
+        "Norman Lahr",
+        "Alexander Nilsson",
+        "Robin Leander Schröder"
+      ],
+      "year": 2022,
+      "venue": "IACR Transactions on Cryptographic Hardware and Embedded Systems",
+      "issue": "2022(3)",
+      "pages": "223-263",
+      "catalogId": "CL1894",
+      "citation": "Guo et al., “Don’t Reject This: Key-Recovery Timing Attacks Due to Rejection-Sampling in HQC and BIKE,” TCHES 2022.",
+      "checkedUtc": "2026-12-14",
+      "metadataSource": "https://api.openalex.org/works/doi:10.46586/tches.v2022.i3.223-263",
+      "editionNote": "Re-checked against OpenAlex on 2026-12-23: title, year and first author match the catalog row."
+    },
+    {
+      "doi": "10.1007/978-3-032-35398-6_8",
+      "title": "Breaking Optimized HQC: The First Cache-Timing Full Decryption Oracle Key-Recovery Attack in Post-quantum Cryptography",
+      "authors": [
+        "Haiyue Dong",
+        "Qian Guo"
+      ],
+      "year": 2026,
+      "venue": "Advances in Cryptology – CRYPTO 2026 (Lecture Notes in Computer Science)",
+      "pages": "224-255",
+      "catalogId": "CL1863",
+      "citation": "Dong and Guo, “Breaking Optimized HQC,” CRYPTO 2026.",
+      "checkedUtc": "2026-12-14",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-032-35398-6_8",
+      "editionNote": "Re-checked against OpenAlex on 2026-12-23: title, year and first author match the catalog row; the citation gives the short title."
+    }
+  ],
+  "otherReferences": [
+    {
+      "officialSource": "https://eprint.iacr.org/2013/298",
+      "title": "Does My Device Leak Information? An a priori Statistical Power Analysis of Leakage Detection Tests",
+      "authors": [
+        "Luke Mather",
+        "Elisabeth Oswald",
+        "Joe Bandenburg",
+        "Marcin Wójcik"
+      ],
+      "catalogId": "CL474",
+      "checkedUtc": "2026-12-14",
+      "noDoiReason": "The lab cites the IACR ePrint version, which has no DOI. The ASIACRYPT 2013 version is doi:10.1007/978-3-642-42033-7_25 (OpenAlex: same title, year 2013, first author Luke Mather; checked 2026-12-23)."
+    },
+    {
+      "officialSource": "https://www.usenix.org/conference/usenixsecurity24/presentation/schr%C3%B6der",
+      "title": "Divide and Surrender: Exploiting Variable Division Instruction Timing in HQC Key Recovery Attacks",
+      "authors": [
+        "Robin Leander Schröder",
+        "Stefan Gast",
+        "Qian Guo"
+      ],
+      "catalogId": "CL1670",
+      "checkedUtc": "2026-12-14",
+      "noDoiReason": "USENIX Security papers have no DOI; the official USENIX presentation page is linked."
+    }
+  ]
+}
