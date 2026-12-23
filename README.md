@@ -40,6 +40,9 @@ The [Challenge](https://systemslibrarian.github.io/crypto-lab-hqc-timing/#challe
 
 The worked Python program averages each position's 16 samples and selects the four lowest means. The browser reports exact-support success over fresh trials with a Wilson interval. A blind fixed-weight guess succeeds with probability 1/1,820. A separate constant-time exercise runs the same program after the modeled weight-dependent term is removed; under the model, its rank order is independent of the support and success returns to the blind baseline. The source tests predeclare a finite-sample tolerance of at most 3 wins in 200 seeded control trials. This is a model control, not a hardware constant-time certificate or a real HQC attack. Download the take-home Python kit from the Challenge panel to run both modes locally.
 
+Run only your own or trusted Python files. The native runner executes the selected file with your
+local account’s permissions, including access to files and the network available to that account.
+
 The Further reading section maps five checked sources to the timing model, statistical exercise, distinct real implementation leaks and Challenge. The 2020 study's reported historical HQC-128-1 result used 5,441 decoding requests and about 93% success in its studied setup; these figures are not the browser game's query count or success estimate.
 
 ## What Can Go Wrong

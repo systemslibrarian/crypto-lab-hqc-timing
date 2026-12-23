@@ -1,5 +1,8 @@
 # HQC Timing Challenge Python kit
 
+Run only your own or trusted Python files. The native runner executes the selected file with your
+local account’s permissions, including access to files and the network available to that account.
+
 Run `python3 run_game.py solutions/mean_sort.py --trials 20` for fresh vulnerable
 synthetic trials. Add `--constant-time` to run the same program with the modeled
 weight signal removed. Edit `starters/recover.py` and pass its path to the runner.

@@ -1,3 +1,4 @@
+import { addNativeKitNotice } from './native-kit-notice';
 import 'crypto-lab-hidden-bit/experiments/style.css';
 import {
   mountStudentWorkspace,
@@ -89,5 +90,6 @@ export function mountHqcChallenge(panel: HTMLElement): StudentWorkspace {
     maxTrials: 20,
     pythonKit: { href: 'hqc-timing-python-kit.zip', label: 'Download the Python kit' },
     exportFilename: 'hqc-timing-support-recovery.json',
+    onMount: (mounted) => { addNativeKitNotice(mounted); },
   });
 }
