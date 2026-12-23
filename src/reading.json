@@ -5,7 +5,7 @@
     "doi": "10.1109/tit.2018.2804444",
     "catalogId": "EP2016-1194",
     "checkedUtc": "2026-12-23",
-    "note": "The paper that introduced HQC: encryption based on decoding random quasi-cyclic codes in the Hamming metric, with an IND-CPA security proof and an analysis of decryption failures. It describes the scheme whose implementations the timing leaks on this page target."
+    "note": "Introduces HQC, encryption based on decoding random quasi-cyclic codes in the Hamming metric, with an IND-CPA security proof and an analysis of decryption failures: the scheme whose implementations the timing leaks on this page target."
   },
   {
     "label": "Timing attack on HQC’s BCH decoder",
@@ -13,7 +13,7 @@
     "doi": "10.1007/978-3-030-38471-5_22",
     "catalogId": "CL28261",
     "checkedUtc": "2026-12-23",
-    "note": "A SAC 2019 timing attack on HQC aimed at the decryption time of its BCH decoder. Read it beside the 2020 study: both concern the decoder timing that the weight-dependent timing model abstracts."
+    "note": "A timing attack on HQC aimed at the decryption time of its BCH decoder; read it beside the 2020 study, since both concern the decoder timing that the weight-dependent timing model abstracts."
   },
   {
     "label": "Weight-dependent timing model, Challenge",
