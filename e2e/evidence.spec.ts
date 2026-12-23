@@ -252,7 +252,7 @@ test('Bonferroni shows the configured rate divided by the planned tests', async 
 });
 
 
-test('historical scope stays explicit at the controls, defenses and footer', async ({ page }) => {
+test('historical scope stays explicit at the controls and defenses', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('.');
   const lab = page.getByRole('region', { name: 'Timing Oracle Lab' });
@@ -264,9 +264,9 @@ test('historical scope stays explicit at the controls, defenses and footer', asy
   await expect(defense).toContainText('full decapsulation path in the compiled build');
   await expect(defense).toContainText('including decoding and re-encryption');
   await expect(defense).not.toContainText('production HQC uses constant-time decoders');
-  const footer = page.getByRole('contentinfo');
-  await expect(footer).toContainText('omits real HQC ciphertext construction, BCH decoding, and the published blockwise recovery procedure');
-  await expect(footer).not.toContainText('attack structure mirrors');
+  // The scope note left the old footer card for the end of Closing the Channel (shared page layout).
+  await expect(defense).toContainText('omits real HQC ciphertext construction, BCH decoding, and the published blockwise recovery procedure');
+  await expect(defense).not.toContainText('attack structure mirrors');
   const audit = await new AxeBuilder({ page })
     .include('#lab-controls').include('[aria-labelledby="defenses-heading"]')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();

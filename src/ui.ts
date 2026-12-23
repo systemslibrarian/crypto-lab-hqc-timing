@@ -820,6 +820,7 @@ function renderLab(): HTMLElement {
 // --- timeline of real attacks ---------------------------------------------
 function renderTimeline(): HTMLElement {
 	const section = el('section', 'lab-section');
+	section.id = 'history';
 	section.setAttribute('aria-labelledby', 'timeline-heading');
 	const items = TIMELINE.map((t) => {
 		const cite = t.source
@@ -854,6 +855,7 @@ function renderTimeline(): HTMLElement {
 // --- defenses --------------------------------------------------------------
 function renderDefenses(): HTMLElement {
 	const section = el('section', 'lab-section');
+	section.id = 'defenses';
 	section.setAttribute('aria-labelledby', 'defenses-heading');
 	const good = DEFENSES.filter((d) => d.good)
 		.map((d) => `<li><strong>${d.title}.</strong> ${d.body}</li>`)
@@ -882,44 +884,83 @@ function renderDefenses(): HTMLElement {
       <span class="warning-icon" aria-hidden="true">⚠️</span>
       <span>The constant-time control removes the modeled decoder signal. For an HQC deployment, check the full decapsulation path in the compiled build, including decoding and re-encryption.</span>
     </div>
+    <p class="section-footnote section-footnote--scope">
+      The Gaussian timing model is inspired by the historical link between error weight and decoder time.
+      It omits real HQC ciphertext construction, BCH decoding, and the published blockwise recovery procedure.
+    </p>
   `;
 	return section;
 }
 
-function renderFooter(): HTMLElement {
-	const footer = el('footer', 'lab-section lab-section--footer');
-	footer.setAttribute('role', 'contentinfo');
-	footer.innerHTML = `
-    <p class="section-footnote">
-      The Gaussian timing model is inspired by the historical link between error weight and decoder time.
-      It omits real HQC ciphertext construction, BCH decoding, and the published blockwise recovery procedure.
-    </p>
-    <p class="footer-links">
-      <a href="https://github.com/systemslibrarian/crypto-lab-hqc-timing" rel="noopener">Source on GitHub</a>
-      <span aria-hidden="true">·</span>
-      <a href="https://github.com/systemslibrarian?tab=repositories&q=crypto-lab" rel="noopener">More crypto-lab demos</a>
-    </p>
-    <p class="scripture">“So whether you eat or drink or whatever you do, do it all for the glory of God.” — 1 Corinthians 10:31</p>
+/** The exhibits in page order, for the strip under the hero: each section's own heading. The Challenge is last. */
+const EXHIBITS: readonly { id: string; title: string }[] = [
+	{ id: 'lab', title: 'Timing Oracle Lab' },
+	{ id: 'statistical-testing', title: 'When a timing test gets it wrong' },
+	{ id: 'history', title: 'Four Leaks, One Scheme' },
+	{ id: 'defenses', title: 'Closing the Channel' },
+	{ id: 'challenge', title: 'Challenge' },
+];
+
+function renderStrip(): HTMLElement {
+	const nav = el('nav', 'exhibit-strip');
+	nav.setAttribute('aria-label', 'Exhibits');
+	nav.innerHTML = `
+    <ol role="list">${EXHIBITS.map(
+		(x, i) => `
+      <li><a class="exhibit-strip-item" href="#${x.id}"><span class="exhibit-strip-num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span> ${x.title}</a></li>`,
+	).join('')}
+    </ol>
   `;
-	return footer;
+	return nav;
+}
+
+/**
+ * Underline the strip cell of the exhibit being read: the last exhibit whose top has
+ * scrolled above a line near the top of the window, or the first exhibit before that.
+ */
+function followStrip(nav: HTMLElement): void {
+	const links = Array.from(nav.querySelectorAll<HTMLAnchorElement>('a.exhibit-strip-item'));
+	const targets = EXHIBITS.map((x) => document.getElementById(x.id));
+	let queued = false;
+	const update = (): void => {
+		queued = false;
+		const line = Math.max(100, window.innerHeight * 0.3);
+		let current = 0;
+		targets.forEach((target, i) => {
+			if (target && target.getBoundingClientRect().top <= line) current = i;
+		});
+		links.forEach((link, i) => {
+			if (i === current) link.setAttribute('aria-current', 'true');
+			else link.removeAttribute('aria-current');
+		});
+	};
+	const queue = (): void => {
+		if (queued) return;
+		queued = true;
+		window.requestAnimationFrame(update);
+	};
+	window.addEventListener('scroll', queue, { passive: true });
+	window.addEventListener('resize', queue);
+	update();
 }
 
 export function mountApp(root: HTMLDivElement): void {
 	const shell = el('div', 'page-shell');
 	// The lab content needs a `main` landmark (there is none in index.html), and
 	// nesting the .cl-hero <header> inside it also stops that header claiming a
-	// second `banner` landmark alongside the shared .cl-topbar. The footer stays
-	// a sibling of <main> so its contentinfo landmark remains top level.
+	// second `banner` landmark alongside the shared .cl-topbar. Further reading,
+	// Related demos and the footer follow #app in index.html, in the same column,
+	// so the footer's contentinfo landmark stays top level.
 	const main = el('main', 'page-main');
 	main.id = 'main-content';
-	main.append(renderHero(), renderChallengeCallout(), renderLab(), renderStatistics(), renderTimeline(), renderDefenses());
+	const strip = renderStrip();
+	main.append(renderHero(), renderChallengeCallout(), strip, renderLab(), renderStatistics(), renderTimeline(), renderDefenses());
 	const challenge = el('section', 'lab-section');
 	challenge.id = 'challenge';
 	challenge.setAttribute('aria-label', 'Challenge');
 	main.append(challenge);
 	mountHqcChallenge(challenge);
-	// Further reading and Related demos are written into index.html from src/reading.json
-	// and src/related.json by scripts/reading-sync.mjs.
-	shell.append(main, renderFooter());
+	shell.append(main);
 	root.appendChild(shell);
+	followStrip(strip);
 }

@@ -31,6 +31,12 @@
   color: var(--ink);
 }
 
+/* On a phone a long chip (the 2020 timeline entry's) wraps inside the column instead of
+   pushing the page sideways. */
+@media (max-width: 560px) {
+  .vs-chip { max-width: 100%; white-space: normal; }
+}
+
 /* --- control bar -------------------------------------------- */
 
 .control-bar {
@@ -1059,14 +1065,6 @@
 .trait-list--bad li::before {
   content: '\2717';
   background-color: var(--accent-2);
-}
-
-.scripture {
-  margin: 18px 0 0;
-  color: var(--ink-soft);
-  font-style: italic;
-  line-height: 1.6;
-  font-size: 0.92rem;
 }
 
 /* --- responsive bumps --------------------------------------- */
