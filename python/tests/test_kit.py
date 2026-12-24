@@ -164,11 +164,12 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(stopped(bound, Game()), ERRORS["answer_weight"].replace("{count}", "1"))  # 2 names, no __self__
 
     def test_game_is_not_in_the_program_process(self):
+        # Newer Pythons also list their own table of names here ({'_x': '_x', ...}); that is not a game.
         body = (
             "import gc, sys\n" + FULL_PLAN +
             "names = ('_support', '_counts')\n"
             "found = [o for o in gc.get_objects() if type(o).__name__ == 'Game'\n"
-            "         or (type(o) is dict and any(name in o for name in names))]\n"
+            "         or (type(o) is dict and any(o.get(name, name) != name for name in names))]\n"
             "frame = sys._getframe()\n"
             "while frame:\n"
             "    found += [v for v in frame.f_locals.values() if type(v).__name__ == 'Game']\n"
