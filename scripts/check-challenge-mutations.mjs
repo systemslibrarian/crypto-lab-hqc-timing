@@ -17,16 +17,31 @@ const mutations = [
   ['support bit order reversed', '(i & 7);', '(7 - (i & 7));'],
   ['exact-support check bypassed', 'const exact = answer.every((byte, index) => byte === expected[index]);', 'const exact = true;'],
   ['full-query-plan check bypassed', 'const fullPlan = infoCalls === 1 && counts.every((count) => count === SAMPLES_PER_BIT);', 'const fullPlan = true;'],
-  ['wrong-weight answer accepted', 'if (hammingWeight(bits) !== WEIGHT) {', 'if (false && hammingWeight(bits) !== WEIGHT) {'],
+  ['wrong-weight answer accepted', 'if (marked !== WEIGHT) {', 'if (false && marked !== WEIGHT) {'],
   ['public info budget raised', 'publicLimit: 1,', 'publicLimit: 2,'],
   ['per-position sample cap removed', 'if (counts[argument]! >= SAMPLES_PER_BIT) {', 'if (false && counts[argument]! >= SAMPLES_PER_BIT) {'],
+  ['32-bit seed instead of the cryptographic generator', 'options.seed === undefined ? secureRandom : createRng(options.seed)', 'createRng(options.seed ?? Math.floor(Math.random() * 2 ** 32))'],
+  ['the same game every time', 'options.seed === undefined ? secureRandom : createRng(options.seed)', 'createRng(options.seed ?? 1)'],
+  ['info shows the secret positions', "bit_order: 'little-endian',", "bit_order: 'little-endian', support: Array.from(secret),"],
+  ['record shows the secret positions', 'record: {', 'record: { support: Array.from(secret),'],
+  ['noise removed', 'noise: NOISE,', 'noise: 0,'],
+  ['measurement budget raised', '  budget: QUERY_BUDGET,\n    publicLimit', '  budget: QUERY_BUDGET + 1,\n    publicLimit'],
+  ['position 16 accepted', 'argument >= DIMENSION)', 'argument > DIMENSION)'],
+  ['info argument ignored', '!(Array.isArray(argument) && argument.length === 0)', 'false'],
+  ['info call not required for a win', 'infoCalls === 1 && counts', 'counts'],
+  ['answer length unchecked', 'if (answer.length !== RESULT_BYTES) {', 'if (false && answer.length !== RESULT_BYTES) {'],
+  ['answer values unchecked', 'raw.every(isByte)', 'true'],
+  ['loss explanations swapped', '!fullPlan ? words.details.plan : words.details.support', '!fullPlan ? words.details.support : words.details.plan'],
+  ['win and loss titles swapped', 'title: won ?', 'title: !won ?'],
 ];
 
 try {
   mkdirSync(join(temp, 'src/challenge'), { recursive: true });
   mkdirSync(join(temp, 'python/fixtures'), { recursive: true });
   cpSync(join(root, 'src/challenge/support-recovery.test.ts'), join(temp, 'src/challenge/support-recovery.test.ts'));
-  cpSync(join(root, 'python/fixtures/support.json'), join(temp, 'python/fixtures/support.json'));
+  for (const name of ['support.json', 'decisions.json', 'messages.json']) {
+    cpSync(join(root, 'python/fixtures', name), join(temp, 'python/fixtures', name));
+  }
   cpSync(join(root, 'src/engine.ts'), join(temp, 'src/engine.ts'));
   cpSync(join(root, 'package.json'), join(temp, 'package.json'));
   symlinkSync(join(root, 'node_modules'), join(temp, 'node_modules'), 'dir');

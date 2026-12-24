@@ -1,0 +1,27 @@
+{
+  "source": "The words of the support-recovery game. src/challenge/support-recovery.ts (the page) and python/oracle.py (the kit) both read them from this file, so the page and the kit say the same thing. The three texts marked shared_ are written by the shared runner on the page (crypto-lab-hidden-bit game-kit.ts); the kit repeats them, and a unit test checks them against the page.",
+  "exercises": {
+    "leaky": "hqc-timing-support-recovery",
+    "constant_time": "hqc-timing-constant-time-control"
+  },
+  "errors": {
+    "info_argument": "Call oracle.info() without an argument.",
+    "measure_input": "oracle.measure(flip_index) needs an integer from 0 to 15.",
+    "position_full": "Position {position} already has 16 samples, the most one game allows.",
+    "answer_type": "recover(oracle) must return two bytes, for example bitset.to_bytes(2, \"little\").",
+    "answer_length": "recover(oracle) must return exactly 2 bytes, but it returned {count}.",
+    "answer_weight": "The two bytes must mark exactly 4 positions, but they mark {count}.",
+    "shared_info_limit": "This game allows at most 1 calls to its public helper oracles.",
+    "shared_over_budget": "Over budget: this game allows 256 oracle calls, and your program made call number {count} (oracle.measure). The game ends as an error, never a win.",
+    "shared_ended": "This game has ended. Start a fresh game."
+  },
+  "titles": {
+    "won": "Exact support recovered",
+    "lost": "Support recovery failed"
+  },
+  "details": {
+    "won": "Your two bytes mark exactly the four secret positions, and your program took all 256 timing samples.",
+    "plan": "Call oracle.info() once and measure every position exactly 16 times. An answer counts only after all 256 timing samples.",
+    "support": "Your program took all 256 timing samples, but its two bytes do not mark the four secret positions."
+  }
+}

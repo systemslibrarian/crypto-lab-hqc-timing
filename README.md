@@ -36,9 +36,14 @@ Regression cases use the timing lab's own seed derivation: seed 174, weight 5, n
 
 ## Python Challenge
 
-The [Challenge](https://systemslibrarian.github.io/crypto-lab-hqc-timing/#challenge) asks for `def recover(oracle) -> bytes`. Every trial samples a fresh 4-of-16 private support. `info()` reveals only the dimension, weight, Gaussian noise level, sample count, budget, bit order and whether the chosen model has a weight-dependent term. `measure(flip_index)` returns one synthetic timing sample for a chosen bit flip, up to 16 samples per position. The full plan is one `info()` call and 256 measurements. Return exactly two bytes encoding the support bitset in little-endian bit order with four bits set. The checker demands every bit match and the full query plan; rounded bit accuracy cannot pass.
+The [Challenge](https://systemslibrarian.github.io/crypto-lab-hqc-timing/#challenge) at the end of the page runs a student's Python program, once per game, against the lab's own decoder model (`decode` in `src/engine.ts`).
 
-The worked Python program averages each position's 16 samples and selects the four lowest means. The browser reports exact-support success over fresh trials with a Wilson interval. A blind fixed-weight guess succeeds with probability 1/1,820. A separate constant-time exercise runs the same program after the modeled weight-dependent term is removed; under the model, its rank order is independent of the support and success returns to the blind baseline. The source tests predeclare a finite-sample tolerance of at most 3 wins in 200 seeded control trials. This is a model control, not a hardware constant-time certificate or a real HQC attack. Download the take-home Python kit from the Challenge panel to run both modes locally.
+- **What the program receives.** An `oracle` with two methods. `info()` returns the public numbers: 16 positions, 4 of them secret, noise σ = 8, 16 samples per position, 256 measurements, the bit order, and whether the constant-time control is on. `measure(i)` flips the bit at position `i`, runs the decoder once and returns one noisy time.
+- **What it returns.** `def recover(oracle) -> bytes:` returns two bytes that mark four positions: bit `i` (little-endian) is 1 for position `i`.
+- **How a game is won.** The program called `info()` once, took all 16 samples of all 16 positions, and marked exactly the four secret positions. Three out of four is a loss. A wrong input, a 17th sample of one position, a second `info()` call, an answer in the wrong format, an error or a game longer than 4 seconds stops the batch and never counts as a win. Every game draws its positions and its noise with `crypto.getRandomValues`. The seeded generator of the timing lab is not used here: 256 samples are enough to find a 32-bit seed by trying them all.
+- **Predicted results.** A flip at a secret position leaves 3 errors (ideal time 44), any other flip leaves 5 (ideal time 60). The worked program averages the 16 samples of each position, which reduces the noise to 2 units, and takes the four lowest averages. It is expected to miss fewer than one game in a million. A program that uses one sample per position wins about one game in four. A blind guess wins with probability 1/1,820.
+- **The control.** A second exercise plays the same game with the ideal time fixed at 84 for every flip. The times do not depend on the secret, so every program that follows the rules wins with probability 1/1,820. The unit tests allow at most 3 wins in 200 seeded control games. This is a control in the model, not proof that a real program runs in constant time, and the Challenge is not an attack on real HQC.
+- **The kit.** `python/` (downloadable from the panel as `hqc-timing-python-kit.zip`) has the starter, the worked program, `run_game.py` and its own tests. The student's program runs in a separate Python process that sees only `info` and `measure`. The page and the kit read their words from `python/fixtures/messages.json`, and both test suites play the 55 games in `python/fixtures/decisions.json`.
 
 Run only your own or trusted Python files. The native runner executes the selected file with your
 local account’s permissions, including access to files and the network available to that account.
@@ -109,6 +114,7 @@ npm install
 npm run dev       # local dev server
 npm run build     # type-check + production build to dist/
 npm test          # vitest unit tests (engine: erf/normalCdf KATs, distinguisher-vs-attack agreement, constant-time collapse)
+                  # + the Python kit's tests + 21 deliberate mistakes in the Challenge game, each caught by a unit test
 npm run test:a11y # axe-core WCAG A/AA gate (dark + light)
 ```
 

@@ -1,56 +1,134 @@
 {
   "source": "src/challenge/support-recovery.ts",
-  "sourceSha256": "4f9afef4bfa2fd43992f56c8dec4c49194884c1cad9219fc64b7218de57dc047",
+  "sourceSha256": "ed08a5606392fdf2c6b7a9c5b68af7084f9896d5898523730e7749cd94605a0f",
   "baselinePassed": true,
-  "expectedMutationCount": 8,
+  "expectedMutationCount": 21,
   "mutations": [
     {
       "name": "weight-signal control ignored",
       "owner": "src/challenge/support-recovery.test.ts",
       "killed": true,
-      "mutantSha256": "0aa0e6f5d071b14ecef17d21b4c4ab8455b9c6d3e1afd01e4e270f88bd0adabe"
+      "mutantSha256": "2b232707ed844aca1e76b7322dcc845488e833c0b2ba5e191e893b72c4016593"
     },
     {
       "name": "selected flip index ignored",
       "owner": "src/challenge/support-recovery.test.ts",
       "killed": true,
-      "mutantSha256": "f28dae887dc899f2ebf01615bd6820cc30ac52ae36c4d718a77aa8afd0c20da3"
+      "mutantSha256": "3500af308b043f4645a7f295fdc5e27a0223b0e240df24f2369b285d948ccf35"
     },
     {
       "name": "support bit order reversed",
       "owner": "src/challenge/support-recovery.test.ts",
       "killed": true,
-      "mutantSha256": "cd43fd639de48da1b10272407d60f90943489c4406e5f0e860333d27786687e9"
+      "mutantSha256": "74ca5b6b53a7825e6ddae26cf0e4ad3f1639f3fc9bed1a8b670c5ca3d785a037"
     },
     {
       "name": "exact-support check bypassed",
       "owner": "src/challenge/support-recovery.test.ts",
       "killed": true,
-      "mutantSha256": "84e443155d1976a61f85178334b36dd411db3eb1b426028a140ea1722fb3761f"
+      "mutantSha256": "82f228a4f477dec7463a00b605cfb137e573c9ebbbfa905b00e521af72892290"
     },
     {
       "name": "full-query-plan check bypassed",
       "owner": "src/challenge/support-recovery.test.ts",
       "killed": true,
-      "mutantSha256": "26844f22a01c1decfdcbf031d673aeeef83b437e888015be570cf3c9f118421d"
+      "mutantSha256": "829b8366303c149bdb213334d16efbff457f17587bcad2a6f2fda8598ff620ed"
     },
     {
       "name": "wrong-weight answer accepted",
       "owner": "src/challenge/support-recovery.test.ts",
       "killed": true,
-      "mutantSha256": "fa63fb7cd35f4016c59abce3da891b96b185cba5e10b52af3112039449d2ba06"
+      "mutantSha256": "1dd227359b15b2f48122800ea325a33c510184e1149ed95ab6380ca2c9f0da2b"
     },
     {
       "name": "public info budget raised",
       "owner": "src/challenge/support-recovery.test.ts",
       "killed": true,
-      "mutantSha256": "384f6095ecd5be511354e0cd618f5bf245e28c76a4c4fc870a87de5ef6f60b5b"
+      "mutantSha256": "d7f77c11ab35096d1df7cc4b9ca337981e278a947fd6cd4c14d30f26c74ba4af"
     },
     {
       "name": "per-position sample cap removed",
       "owner": "src/challenge/support-recovery.test.ts",
       "killed": true,
-      "mutantSha256": "58911b6f00684d7d985468f60febef3cebcbf020f20d4d5c6e24d9bcccce889b"
+      "mutantSha256": "a3bf70c90c1349944469c1679905e02671debaaa0562be3b00aa3beec6391a89"
+    },
+    {
+      "name": "32-bit seed instead of the cryptographic generator",
+      "owner": "src/challenge/support-recovery.test.ts",
+      "killed": true,
+      "mutantSha256": "b715f79f6932f84c0fe3992f3b80c7ae1878de0e7d1a8257a019337d1c33a436"
+    },
+    {
+      "name": "the same game every time",
+      "owner": "src/challenge/support-recovery.test.ts",
+      "killed": true,
+      "mutantSha256": "a571b93b54edda5c174e9828dbacd7754bdcdba9f348ac1a9032eeb81fe0622c"
+    },
+    {
+      "name": "info shows the secret positions",
+      "owner": "src/challenge/support-recovery.test.ts",
+      "killed": true,
+      "mutantSha256": "fd5b90b4e113bacd71616f007158e1fdc6a65a1f23230039b326528dc7de53a5"
+    },
+    {
+      "name": "record shows the secret positions",
+      "owner": "src/challenge/support-recovery.test.ts",
+      "killed": true,
+      "mutantSha256": "fe5761bcdda4d75fee8fd28b2073d0e7f5131d03a5222aeba9af4e05a10a04e0"
+    },
+    {
+      "name": "noise removed",
+      "owner": "src/challenge/support-recovery.test.ts",
+      "killed": true,
+      "mutantSha256": "2e36ad33b9708a268ae5766f4ca5c7bd2865afda85593dfda5b519ccad9f5ecb"
+    },
+    {
+      "name": "measurement budget raised",
+      "owner": "src/challenge/support-recovery.test.ts",
+      "killed": true,
+      "mutantSha256": "510d05252f7b4bd8094d731254b99653f09567ee8ff142efc5f37f1285298aa7"
+    },
+    {
+      "name": "position 16 accepted",
+      "owner": "src/challenge/support-recovery.test.ts",
+      "killed": true,
+      "mutantSha256": "3122d41c0061baee1c364b72ee10df1c002e3cbae7eb5d2cbe8ae11e15a012c9"
+    },
+    {
+      "name": "info argument ignored",
+      "owner": "src/challenge/support-recovery.test.ts",
+      "killed": true,
+      "mutantSha256": "dbd4365a11df215c3d34b3d5c28060034e9618ec47344975496e77ea01541ab4"
+    },
+    {
+      "name": "info call not required for a win",
+      "owner": "src/challenge/support-recovery.test.ts",
+      "killed": true,
+      "mutantSha256": "f7c73700500d379f175162f5a3b8e680ffdd6ade1e971a8df49bfa9ad39704ef"
+    },
+    {
+      "name": "answer length unchecked",
+      "owner": "src/challenge/support-recovery.test.ts",
+      "killed": true,
+      "mutantSha256": "b4ad546f3a75f869ad7d6d162e534185e02da9e9fee888dacb49aec0ee2fc7c0"
+    },
+    {
+      "name": "answer values unchecked",
+      "owner": "src/challenge/support-recovery.test.ts",
+      "killed": true,
+      "mutantSha256": "41ad74d8c0119358fd9f75ae82394c443fcc74e914846b888b429c5618d8b76c"
+    },
+    {
+      "name": "loss explanations swapped",
+      "owner": "src/challenge/support-recovery.test.ts",
+      "killed": true,
+      "mutantSha256": "5e2b42f090c57e6902ffcefefbdf805a0b61594ddb049e38979df2f0512ee3c7"
+    },
+    {
+      "name": "win and loss titles swapped",
+      "owner": "src/challenge/support-recovery.test.ts",
+      "killed": true,
+      "mutantSha256": "5aa62f037c17a89482d1418dee3affd030aaf63665dfb7e85b7513cc97e2a87d"
     }
   ],
   "allKilled": true
