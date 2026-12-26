@@ -70,9 +70,10 @@ position, and how many after a flip at any other position?
   few of them and guesses. Start from it.
 - `solutions/mean_sort.py`: the page's worked attack. Try the Challenge yourself
   before you open it.
-- `run_game.py`: plays fresh games and counts the wins. As on the page, your
-  program runs in a separate Python process. It gets an `oracle` with `info` and
-  `measure` and nothing else; the secret positions stay in the `run_game.py` process.
+- `run_game.py`: plays fresh games and counts the wins. The runner holds the game
+  state and exposes its classroom oracle methods to a separate Python process.
+  The selected file keeps your local account’s access to files and the network.
+  Run only your own or trusted Python files.
 - `oracle.py`: the game itself. It has the same numbers as the page's model. It
   draws the noise with Python's Gaussian generator, the page with the Box–Muller
   method; both give the same distribution.

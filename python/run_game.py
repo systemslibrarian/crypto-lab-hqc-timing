@@ -5,9 +5,10 @@
     python3 run_game.py solutions/mean_sort.py --trials 20
     python3 run_game.py solutions/mean_sort.py --trials 20 --constant-time
 
-As on the page, your program runs in a separate Python process. It gets an
-`oracle` with two methods, info and measure, and nothing else: the secret
-positions stay in this process. Each game may take at most 4 seconds.
+Your program runs in a separate Python process. The runner holds the game
+state and exposes its classroom oracle methods. The selected file keeps your
+local account's file and network permissions. Run only your own or trusted
+Python files. Each game may take at most 4 seconds.
 The first broken rule ends the game and the whole batch, even when your program
 catches the error, and it is never counted as a loss.
 """
