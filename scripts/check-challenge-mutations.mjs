@@ -60,7 +60,7 @@ try {
     if (original.split(from).length !== 2) throw new Error(`Mutation target is missing or ambiguous: ${name}`);
     const mutant = original.replace(from, to);
     const result = run(mutant);
-    const output = result.stdout + result.stderr;
+    const output = (result.stdout + result.stderr).replace(/\x1b\[[0-9;]*m/g, '');
     const killed = result.status !== 0 && /Test Files\s+1 failed|Tests\s+\d+ failed/.test(output);
     results.push({ name, owner: 'src/challenge/support-recovery.test.ts', killed, mutantSha256: sha(mutant) });
     process.stdout.write(`${killed ? 'KILLED' : 'SURVIVED'} ${name}\n`);
